@@ -1,7 +1,7 @@
 """Hydrate manuscript ``{{TOKEN}}``s and render figures for LE CHIFFRE.
 
 Thin orchestrator: bootstrap src/, compute the token variables, write
-``output/data/manuscript_variables.json``, resolve ``manuscript/[0-9]*.md`` to
+``output/data/manuscript_variables.json``, resolve ``docs/manuscript/[0-9]*.md`` to
 ``output/manuscript/``, and render the four manuscript figures
 (``poker_decision``, ``digitalis_curve``, ``cfr_convergence``, ``icm_bubble``)
 to ``output/figures/``.
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     malformed = sorted(
         {
             name
-            for section in sorted((root / "manuscript").glob("[0-9]*.md"))
+            for section in sorted((root / "docs/manuscript").glob("[0-9]*.md"))
             for name in find_malformed_tokens(section.read_text(encoding="utf-8"))
         }
     )

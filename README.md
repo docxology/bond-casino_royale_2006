@@ -109,12 +109,14 @@ src/casino_royale_2006/   eight domain cores + scenarios + gadgets + mission ada
                           + manuscript_variables + figures/
 scripts/                  thin phase CLIs (bootstrap + forward; no business logic)
 tests/                    zero-mock, deterministic test suite
-manuscript/               config.yaml + {{TOKEN}} prose sections + references.bib
+docs/manuscript/               config.yaml + {{TOKEN}} prose sections + references.bib
 docs/                     behavioural rulebook, architecture, protocol, testing doctrine
 ```
 
 ## Documentation
 
+
+[Documentation index](docs/README.md).
 - [`docs/agent_instructions.md`](docs/agent_instructions.md) — read first.
 - [`docs/architecture.md`](docs/architecture.md) — module-by-module architecture.
 - [`docs/testing_philosophy.md`](docs/testing_philosophy.md) — the no-mock doctrine.
