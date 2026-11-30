@@ -122,7 +122,7 @@ def test_project_root_exists():
 def test_all_manuscript_tokens_are_generated():
     """Every {{TOKEN}} referenced in a numbered prose section must exist."""
     variables = mv.generate_variables()
-    prose = sorted((mv.project_root() / "manuscript").glob("[0-9]*.md"))
+    prose = sorted((mv.project_root() / "docs/manuscript").glob("[0-9]*.md"))
     assert prose, "expected numbered manuscript sections"
     for section in prose:
         for token in mv._find_tokens(section.read_text(encoding="utf-8")):
@@ -166,7 +166,7 @@ def test_no_manuscript_section_uses_a_single_brace_token():
     scans for ``{{...}}`` - which is exactly how a broken
     ``{NUM_CONCEPT_MODULES}`` reached ``output/manuscript/01_introduction.md``.
     """
-    prose = sorted((mv.project_root() / "manuscript").glob("[0-9]*.md"))
+    prose = sorted((mv.project_root() / "docs/manuscript").glob("[0-9]*.md"))
     assert prose, "expected numbered manuscript sections"
     offenders: dict[str, list[str]] = {}
     for section in prose:

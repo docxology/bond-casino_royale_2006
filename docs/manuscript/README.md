@@ -1,4 +1,4 @@
-# manuscript/ — LE CHIFFRE manuscript
+# docs/manuscript/ — LE CHIFFRE manuscript
 
 **{{MISSION_TITLE}}** — special-agent mission software for *Casino Royale*
 (2006), codename **LE CHIFFRE**.
