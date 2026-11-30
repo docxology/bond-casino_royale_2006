@@ -41,7 +41,7 @@ untestable math buried in a CLI.
 ## Rule 4 — Tokens, not prose numbers
 
 Manuscript numeric claims are `{{TOKEN}}`s computed by
-`src/casino_royale_2006/manuscript_variables.py` from `manuscript/config.yaml`
+`src/casino_royale_2006/manuscript_variables.py` from `docs/manuscript/config.yaml`
 plus live engine output in `scenarios.py`. Never hand-author a measured number
 in manuscript prose. *Consequence of violating:* the manuscript drifts from
 the code and the token cross-reference test fails.

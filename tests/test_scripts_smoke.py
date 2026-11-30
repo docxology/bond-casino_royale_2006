@@ -81,7 +81,7 @@ def test_full_snapshot_is_identical_across_processes():
 
 
 #: The artifact set the package's byte-identical-regeneration claim covers
-#: (``manuscript/06_reproducibility.md``): the token mapping and the resolved
+#: (``docs/manuscript/06_reproducibility.md``): the token mapping and the resolved
 #: prose. Figures are excluded there and excluded here, in the same words.
 _CLAIMED_ARTIFACTS = ("output/data/*.json", "output/manuscript/*.md")
 

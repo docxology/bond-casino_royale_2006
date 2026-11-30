@@ -25,7 +25,7 @@ bond-api dependency) implement the concepts behind the 2006 film's set pieces:
 :mod:`gadgets` is the pure catalogue of published callables; :mod:`mission` is
 the thin adapter that binds the cores to the frozen ``bond_api``
 ``MissionProvider`` protocol (THE PROTOCOL); and :mod:`manuscript_variables`
-hydrates manuscript ``{{TOKEN}}``s from ``manuscript/config.yaml`` plus live
+hydrates manuscript ``{{TOKEN}}``s from ``docs/manuscript/config.yaml`` plus live
 engine computations.
 """
 

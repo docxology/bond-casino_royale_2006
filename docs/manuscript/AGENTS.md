@@ -4,7 +4,7 @@ type: "manuscript_guide"
 version: "0.1.0"
 ---
 
-# Manuscript (`manuscript/`)
+# Manuscript (`docs/manuscript/`)
 
 Agent rules for this film's manuscript. The repository-wide read-first rules
 live in `docs/agent_instructions.md`; this file covers manuscript-specific
@@ -22,7 +22,7 @@ editing: token protocol, figure protocol, and section workflow.
 
 ## Token protocol
 
-- Numeric/identity values from `manuscript/config.yaml` or the engines **must**
+- Numeric/identity values from `docs/manuscript/config.yaml` or the engines **must**
   use `{{NAME}}` syntax; never hardcode a computed metric in prose.
 - Source of truth: `src/casino_royale_2006/manuscript_variables.py::generate_variables()`.
 - Gate: `tests/test_manuscript_variables.py` — every `{{NAME}}` appearing in a

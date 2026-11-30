@@ -4,7 +4,7 @@
 
 Numeric results and identity values are injected as `{{NAME}}` tokens,
 computed by `src/casino_royale_2006/manuscript_variables.py::generate_variables()`
-from `manuscript/config.yaml` plus live engine output via `scenarios.py`.
+from `docs/manuscript/config.yaml` plus live engine output via `scenarios.py`.
 Never hand-author a computed number in prose.
 
 Pipeline: `scripts/z_generate_manuscript_variables.py` ->
