@@ -166,10 +166,10 @@ across packages. Deepen inside; never reshape the surface.
 
 ## Manuscript layer (`manuscript_variables.py`, `figures/`)
 
-`generate_variables()` reads `manuscript/config.yaml`, computes live engine
+`generate_variables()` reads `docs/manuscript/config.yaml`, computes live engine
 snapshots, and emits the `{{TOKEN}}` mapping (identity, concept counts, gadget
 counts, and one group of tokens per engine). `resolve_manuscript_tree()`
-substitutes them into `manuscript/[0-9]*.md`, writing resolved copies to
+substitutes them into `docs/manuscript/[0-9]*.md`, writing resolved copies to
 `output/manuscript/`. `find_malformed_tokens()` catches the single-brace
 `{TOKEN}` typo that would otherwise print braces into the PDF while passing the
 unresolved-token check. `figures/plotting.py` renders the four manuscript

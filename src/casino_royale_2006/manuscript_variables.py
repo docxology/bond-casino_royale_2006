@@ -1,21 +1,21 @@
 """Manuscript ``{{TOKEN}}`` hydration for the LE CHIFFRE mission manuscript.
 
-Token values come from ``manuscript/config.yaml`` (identity) plus **live
+Token values come from ``docs/manuscript/config.yaml`` (identity) plus **live
 engine computations** via :mod:`scenarios` - never hand-authored numbers in
 prose. The module is pure (stdlib + pyyaml) and deliberately does **not** import
 bond-api, so manuscript generation works even if the path dependency is absent.
 
 The produced mapping is written to ``output/data/manuscript_variables.json``
 by ``scripts/z_generate_manuscript_variables.py``; the live cross-reference
-test over ``manuscript/[0-9]*.md`` guarantees every ``{{TOKEN}}`` referenced
+test over ``docs/manuscript/[0-9]*.md`` guarantees every ``{{TOKEN}}`` referenced
 in a prose section exists in this mapping.
 
 **No wall clock.** Every value here is a function of committed inputs only:
-``manuscript/config.yaml``, the package version, and seeded engine output.
+``docs/manuscript/config.yaml``, the package version, and seeded engine output.
 The manuscript's publication stamp is the committed ``publication.date`` field,
 never ``datetime.now()`` - reading the clock here would put a fresh value into
 ``output/data/manuscript_variables.json`` on every run and break the package's
-byte-identical-regeneration claim (see ``manuscript/06_reproducibility.md``).
+byte-identical-regeneration claim (see ``docs/manuscript/06_reproducibility.md``).
 """
 
 from __future__ import annotations
@@ -49,8 +49,8 @@ def project_root() -> Path:
 
 
 def load_mission_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load ``manuscript/config.yaml`` (defaults to this project's config)."""
-    path = Path(config_path) if config_path else project_root() / "manuscript" / "config.yaml"
+    """Load ``docs/manuscript/config.yaml`` (defaults to this project's config)."""
+    path = Path(config_path) if config_path else project_root() / "docs/manuscript/config.yaml"
     if not path.is_file():
         raise FileNotFoundError(f"mission config not found: {path}")
     with path.open("r", encoding="utf-8") as handle:
@@ -68,7 +68,7 @@ def manuscript_date(config: dict[str, Any]) -> str:
     """Return the committed publication date from a loaded mission config.
 
     This is the deterministic replacement for a wall-clock generation stamp:
-    the value lives in ``manuscript/config.yaml`` under ``publication.date``,
+    the value lives in ``docs/manuscript/config.yaml`` under ``publication.date``,
     so it changes only when a human edits and commits it, and two regenerations
     of the manuscript produce byte-identical artifacts.
 
@@ -122,7 +122,7 @@ def generate_variables(config_path: str | Path | None = None) -> dict[str, str]:
     equal mappings.
 
     Args:
-        config_path: override path to ``manuscript/config.yaml``.
+        config_path: override path to ``docs/manuscript/config.yaml``.
 
     Returns:
         A ``{TOKEN: value}`` mapping, every value a string.
@@ -230,7 +230,7 @@ def resolve_manuscript_tree(
     tokens are reported but not fatal so early drafts can be inspected; the
     strict gate lives in the tests.
     """
-    src_dir = Path(manuscript_dir) if manuscript_dir else project_root() / "manuscript"
+    src_dir = Path(manuscript_dir) if manuscript_dir else project_root() / "docs/manuscript"
     out_dir = Path(output_dir) if output_dir else project_root() / "output" / "manuscript"
     out_dir.mkdir(parents=True, exist_ok=True)
     written = 0

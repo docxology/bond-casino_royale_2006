@@ -88,7 +88,7 @@ warn_unused_ignores = true
 ignore_missing_imports = true
 
 [tool.setuptools.packages.find]
-# Explicit src-layout: the root also holds data/ and manuscript/ directories
+# Explicit src-layout: the root also holds data/ and docs/manuscript/ directories
 # that would otherwise confuse setuptools flat-layout discovery.
 where = ["src"]
 

@@ -17,7 +17,7 @@ callables), `mission.py`, `manuscript_variables.py`, `figures/` and `__init__.py
   by bond-cli, the coordinator and the orchestrator. Deepen inside the package; do not reshape them.
 - **Determinism**: fixed seeds, no wall clock on the persisted-artifact path.
   `output/data/manuscript_variables.json` and `output/manuscript/*.md` are byte-identical across
-  reruns (figures are outside that claim). Dates come from `manuscript/config.yaml`
+  reruns (figures are outside that claim). Dates come from `docs/manuscript/config.yaml`
   (`publication.date` → `{{MANUSCRIPT_DATE}}`), never `datetime.now()`.
 - **Manuscript metrics are `{{TOKEN}}`s**, hydrated by `manuscript_variables.py`; never hand-authored
   in prose.

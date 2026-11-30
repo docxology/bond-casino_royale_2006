@@ -44,5 +44,5 @@ layers:
       - data/
       - domain_profile.yaml
       - experiment_plan.yaml
-      - manuscript/config.yaml
+      - docs/manuscript/config.yaml
     rule: advisory inputs and behavioral rules; no executable logic.

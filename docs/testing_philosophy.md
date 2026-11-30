@@ -42,7 +42,7 @@ value* is introduced, so the test is capable of failing.
   carries a clock reading.
 - `generate_variables()` takes no clock argument and reads none. Its publication
   stamp, `MANUSCRIPT_DATE`, comes from the committed `publication.date` field of
-  `manuscript/config.yaml`. The determinism tests therefore inject nothing: they
+  `docs/manuscript/config.yaml`. The determinism tests therefore inject nothing: they
   run the generator twice across a real whole-second boundary and compare bytes
   (`test_generate_variables_is_a_pure_function_of_committed_inputs`,
   `test_regeneration_is_byte_identical_across_a_clock_tick`). An earlier version
