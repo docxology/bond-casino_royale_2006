@@ -28,3 +28,14 @@ output, not maintained source.
 Every computed numeric claim is a `{{TOKEN}}` resolved at generation time from
 `src/casino_royale_2006/manuscript_variables.py` and the engines in
 `src/casino_royale_2006/`. See `docs/agent_instructions.md` before editing.
+
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
+
+```bash
+uv run python scripts/z_generate_manuscript_variables.py
+```
+
+Writes `output/data/manuscript_variables.json` and the token-resolved sections
+to `output/manuscript/`. Build the PDF from `output/manuscript/` with Pandoc.
