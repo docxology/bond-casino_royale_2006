@@ -238,13 +238,23 @@ def label_propagation(
 
 
 def conservation_imbalance(transactions: tuple[ChipTransaction, ...], player: str) -> float:
-    """How far cash out plus transfers diverge from cash in (0 = balanced)."""
+    """How far total inflow diverges from total outflow (0 = balanced).
+
+    Inflow is cage cash-in plus player-to-player transfers received; outflow is
+    cage cash-out plus transfers sent. Counting incoming transfers matters: a
+    transfer-funded collection account (smurfs -> collector -> cage) looks
+    one-sided, and therefore maximally imbalanced, if only cage cash-ins are
+    counted on the way in.
+    """
     cash_in = sum(t.amount for t in transactions if t.source == CAGE and t.target == player)
+    transfers_in = sum(t.amount for t in transactions if t.target == player and t.source != CAGE)
     cash_out = sum(t.amount for t in transactions if t.target == CAGE and t.source == player)
     transfers_out = sum(t.amount for t in transactions if t.source == player and t.target != CAGE)
-    if cash_in <= 0.0:
+    inflow = cash_in + transfers_in
+    outflow = cash_out + transfers_out
+    if inflow <= 0.0:
         return 1.0
-    return abs(cash_in - (cash_out + transfers_out)) / cash_in
+    return abs(inflow - outflow) / inflow
 
 
 def turnover(transactions: tuple[ChipTransaction, ...], player: str) -> float:

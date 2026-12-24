@@ -19,7 +19,7 @@ rather than merely call. Figure [@fig:poker] visualizes the equity-vs-price
 comparison.
 
 ![Poker decision: hero equity vs. pot-odds break-even with the resulting
-action.](../output/figures/poker_decision.png){#fig:poker}
+action.](../../output/figures/poker_decision.png){#fig:poker}
 
 ## The capital: chip-flow laundering
 
@@ -60,7 +60,7 @@ posterior of **{{POISON_POSTERIOR}}**. Figure [@fig:digitalis] shows the
 monogram-style toxicity curve used to place such a panel.
 
 ![Digitalis toxicity score vs. serum digoxin concentration with the severity
-grade bands shaded.](../output/figures/digitalis_curve.png){#fig:digitalis}
+grade bands shaded.](../../output/figures/digitalis_curve.png){#fig:digitalis}
 
 ## The solve: CFR river-toy equilibrium
 
@@ -74,7 +74,7 @@ of his range (**{{CFR_CALL_FREQ}}**). Figure [@fig:cfr] shows regret decaying
 toward zero across the solve.
 
 ![CFR average counterfactual regret vs. iteration, decaying toward the Nash
-equilibrium.](../output/figures/cfr_convergence.png){#fig:cfr}
+equilibrium.](../../output/figures/cfr_convergence.png){#fig:cfr}
 
 ## The freezeout: Independent Chip Model
 
@@ -87,7 +87,7 @@ survival discipline when the first chips are worth more than the last. Figure
 [@fig:icm] shows the bubble factor rising with stack size.
 
 ![ICM bubble factor by start stack on the 4-player, 3-paid freezeout,
-demonstrating the prize-equity squeeze.](../output/figures/icm_bubble.png){#fig:icm}
+demonstrating the prize-equity squeeze.](../../output/figures/icm_bubble.png){#fig:icm}
 
 ## The capital again: network-level laundering
 

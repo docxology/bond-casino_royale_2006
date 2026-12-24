@@ -79,7 +79,7 @@ uv run python scripts/z_generate_manuscript_variables.py   # tokens, prose, 4 fi
 
 # 3. the gates (all must pass before declaring done)
 uv run pytest tests/ --cov=src --cov-fail-under=90 -q
-uv run ruff check src/ scripts/ && uv run ruff format --check src/ scripts/
+uv run ruff check src/ scripts/ tests/ && uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 grep -r "unittest.mock\|MagicMock\|@patch\|create_autospec" tests/ || echo "Clean - no mocks"
 rg "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' || echo "Clean - no lineage strings"

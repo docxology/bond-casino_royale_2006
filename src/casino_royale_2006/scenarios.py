@@ -111,7 +111,9 @@ POKER_SCENARIO: dict[str, object] = {
 
 #: Canonical laundering scenario seed (one planted smurfer, ``LeChiffre``).
 LAUNDERING_PLAYERS = 8
-LAUNDERING_TICKS = 30
+#: Tick horizon: the planted stream's final cash-out lands at tick 32, so 40
+#: ticks include the whole canonical scene while still bounding the flow.
+LAUNDERING_TICKS = 40
 LAUNDERER = "LeChiffre"
 
 #: Canonical extraction-route city quarter (ground vs. rooftop).

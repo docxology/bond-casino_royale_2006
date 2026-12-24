@@ -20,6 +20,7 @@ byte-identical-regeneration claim (see ``docs/manuscript/06_reproducibility.md``
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -218,6 +219,12 @@ def generate_variables(config_path: str | Path | None = None) -> dict[str, str]:
     return variables
 
 
+#: Figure links are authored relative to ``docs/manuscript/`` so the maintained
+#: source resolves; :func:`resolve_manuscript_tree` rewrites this prefix to be
+#: relative to whatever output directory the resolved copy is written to.
+_FIGURE_SOURCE_PREFIX = "../../output/figures/"
+
+
 def resolve_manuscript_tree(
     variables: dict[str, str],
     manuscript_dir: str | Path | None = None,
@@ -226,17 +233,24 @@ def resolve_manuscript_tree(
     """Substitute ``{{TOKEN}}`` in each ``[0-9]*.md`` prose section.
 
     Writes resolved copies to ``output_dir`` (one per source section) and
-    returns ``(output_dir, files_written, unresolved_tokens)``. Unresolved
-    tokens are reported but not fatal so early drafts can be inspected; the
-    strict gate lives in the tests.
+    returns ``(output_dir, files_written, unresolved_tokens)``. Figure links
+    written as ``../../output/figures/...`` (valid from ``docs/manuscript/``)
+    are rewritten to be relative to ``output_dir`` so the render root resolves
+    them. Unresolved tokens are reported but not fatal so early drafts can be
+    inspected; the strict gate lives in the tests.
     """
     src_dir = Path(manuscript_dir) if manuscript_dir else project_root() / "docs/manuscript"
     out_dir = Path(output_dir) if output_dir else project_root() / "output" / "manuscript"
     out_dir.mkdir(parents=True, exist_ok=True)
+    figures_prefix = (
+        Path(os.path.relpath(project_root() / "output" / "figures", out_dir.resolve())).as_posix()
+        + "/"
+    )
     written = 0
     unresolved: list[str] = []
     for section in sorted(src_dir.glob("[0-9]*.md")):
         text = section.read_text(encoding="utf-8")
+        text = text.replace(_FIGURE_SOURCE_PREFIX, figures_prefix)
         for token, value in variables.items():
             text = text.replace(f"{{{{{token}}}}}", value)
         left_over = _find_tokens(text)

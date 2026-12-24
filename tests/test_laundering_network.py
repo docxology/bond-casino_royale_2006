@@ -82,6 +82,24 @@ def test_conservation_imbalance():
     assert ln.conservation_imbalance(balanced, "absent") == 1.0  # no cash in
 
 
+def test_conservation_imbalance_counts_incoming_transfers():
+    """A transfer-funded collector is value-neutral, not one-sided.
+
+    Regression: only cage cash-ins were counted on the way in, so the
+    smurf -> collector -> cage topology looked maximally imbalanced and was
+    never flagged by the composite report.
+    """
+    txns = (
+        ChipTransaction("cage", "smurf1", 10000.0, 0, "cash_in"),
+        ChipTransaction("cage", "smurf2", 10000.0, 1, "cash_in"),
+        ChipTransaction("smurf1", "collector", 9000.0, 2, "transfer"),
+        ChipTransaction("smurf2", "collector", 9000.0, 3, "transfer"),
+        ChipTransaction("collector", "cage", 18000.0, 4, "cash_out"),
+    )
+    assert ln.conservation_imbalance(txns, "collector") == pytest.approx(0.0)
+    assert "collector" in ln.network_risk_report(txns).flagged
+
+
 def test_turnover_includes_both_directions():
     txns = _figures()
     # hub: in 4000 (a) + 4000 (b) + out 9000 (to cage) = 17000

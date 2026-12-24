@@ -51,6 +51,15 @@ def test_laundering_snapshot_flags_launderer():
     assert int(snap["num_transactions"]) > 0
 
 
+def test_laundering_snapshot_respects_the_tick_horizon(monkeypatch):
+    """LAUNDERING_TICKS is in the provenance payload, so it must move output."""
+    full = scenarios.laundering_snapshot()
+    with monkeypatch.context() as patch:
+        patch.setattr(scenarios, "LAUNDERING_TICKS", 12)
+        truncated = scenarios.laundering_snapshot()
+    assert int(truncated["num_transactions"]) < int(full["num_transactions"])
+
+
 def test_route_snapshot_reachable():
     snap = scenarios.route_snapshot()
     assert snap["fastest_cost"] is not None

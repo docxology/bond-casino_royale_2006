@@ -78,7 +78,7 @@ grep -rnE "^(from|import) (infrastructure|bond_api)" \
     $(ls src/casino_royale_2006/*.py | grep -v '/mission.py$') \
     || echo "Clean - core is pure"
 rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' || echo Clean
-uv run ruff check src/ scripts/ && uv run ruff format --check src/ scripts/
+uv run ruff check src/ scripts/ tests/ && uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 git status --short   # clean after commit
 ```

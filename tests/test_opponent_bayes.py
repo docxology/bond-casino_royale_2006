@@ -95,6 +95,4 @@ def test_expected_aggression_includes_folds_in_denominator():
     assert model.expected_aggression() == pytest.approx(manual)
 
     tight_passive = ob.ARCHETYPE_ALPHAS["tight-passive"]
-    assert (tight_passive[0] + tight_passive[1]) / sum(tight_passive) == pytest.approx(
-        1.5 / 8.0
-    )
+    assert (tight_passive[0] + tight_passive[1]) / sum(tight_passive) == pytest.approx(1.5 / 8.0)

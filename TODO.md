@@ -5,9 +5,9 @@ domain cores (poker equity/pot-odds, river CFR, ICM, Bayesian opponent
 archetypes, laundering typologies, laundering network analytics, parkour
 routing, digitalis triage) plus `scenarios.py`, `gadgets.py`,
 `manuscript_variables.py`, `figures/plotting.py`, and the frozen BOND-API
-adapter `mission.py`. **Verified state, re-measured 2026-11-04 after the
-`bond-api` vendoring round (Python 3.14.9, `uv run pytest tests/
---cov=src --cov-fail-under=90`): 208 tests passed, 0 skipped, 0 failed; 97.51%
+adapter `mission.py`. **Verified state, re-measured 2026-12-24 after the
+round-2 remediation (Python 3.15.2, `uv run pytest tests/
+--cov=src --cov-fail-under=90`): 218 tests passed, 0 skipped, 0 failed; 97.52%
 line+branch coverage on `src/`.** `ruff check`, `ruff format --check`,
 `mypy src/ scripts/`, and `scripts/z_generate_manuscript_variables.py` (66
 tokens, 9 sections, 4 figures) all exit 0; `git status --short` is clean.
@@ -25,10 +25,10 @@ this commit and each is remediated in shipped code, not merely in prose:
 | Audit finding | Where it was | Evidence it is closed |
 |---|---|---|
 | Fabricated AA-vs-KK oracle | `docs/testing_philosophy.md` | `tests/test_poker_engine.py:268` `test_preflop_aa_vs_kk_matches_published_equity` exists and runs |
-| Archetype → range selection did not exist | `manuscript/02_methodology.md`, `docs/architecture.md` | `poker_engine.py:585 range_key_for_archetype`, `:610 range_for_archetype`, `ARCHETYPE_RANGE_KEYS` at `:570`; pinned by `tests/test_poker_engine.py:437-446` |
-| False "169 canonical hand classes" numeral | `manuscript/02_methodology.md` | now `{{POKER_RANGE_CLASSES}}`; prose at `02_methodology.md:38-41` names 169 only as the space it is *not*; bound by `tests/test_manuscript_variables.py:171-186` |
+| Archetype → range selection did not exist | `docs/manuscript/02_methodology.md`, `docs/architecture.md` | `poker_engine.py:585 range_key_for_archetype`, `:610 range_for_archetype`, `ARCHETYPE_RANGE_KEYS` at `:570`; pinned by `tests/test_poker_engine.py:437-446` |
+| False "169 canonical hand classes" numeral | `docs/manuscript/02_methodology.md` | now `{{POKER_RANGE_CLASSES}}`; prose at `02_methodology.md:38-41` names 169 only as the space it is *not*; bound by `tests/test_manuscript_variables.py:171-186` |
 | "never a named suspect" contradicted by `as_dict` | `docs/architecture.md` | rewritten at `docs/architecture.md:92-97` to the precise sense (only `any_flagged` is a verdict); named verdict decided in `scenarios.named_verdict` (`scenarios.py:314`) |
-| Inverted pot-odds justification | `manuscript/03_results.md` | `03_results.md:16-18` now reads "the probability of winning exceeds the price the pot is laying" |
+| Inverted pot-odds justification | `docs/manuscript/03_results.md` | `03_results.md:16-18` now reads "the probability of winning exceeds the price the pot is laying" |
 | Incommensurable route costs juxtaposed | `03_results.md`, `00_abstract.md` | both now price each route under both weightings via `{{ROUTE_SAFEST_COST_UNDER_FAST}}` / `{{ROUTE_FASTEST_COST_UNDER_SAFE}}` and state non-comparability explicitly |
 | Tautological `NET_FLAGGED` gate | `tests/test_manuscript_variables.py` | replaced by `test_net_flagged_token_is_a_named_verdict_not_merely_any_flagged` (`:139`), which drives a ghost-flow negative control where `any_flagged` is True and the named verdict is False |
 | Figure "coverage theatre" | `tests/test_figures.py` | 10 tests now; content assertions on plotted values (`:49`, `:69`, `:97`, `:136`, `:160`) not just file size |
@@ -36,13 +36,13 @@ this commit and each is remediated in shipped code, not merely in prose:
 
 ### Verification (claims not yet bound by a test that can fail)
 
+V1, V3, and V5 were closed in the round-2 pass below; their binding tests are
+recorded there. The remaining open items are V2 (residual edge branches) and V4.
+
 | # | What is unbound | Where | Done looks like | Command |
 |---|---|---|---|---|
-| V1 | The **round-trip typology never runs inside `detect()`**. `round_trips()` is unit-tested (`tests/test_laundering_detect.py:77-86`), but no test drives `detect()` with a flow containing a ring, so the branch that adds the ring score to the composite, appends the `roundtrip:N` reason, and widens the evidence set is never executed. A regression that dropped ring scoring from alerts entirely would keep every test green. | `src/casino_royale_2006/laundering_detect.py:284-289` (uncovered: 286, 287, 288, 289) | A test builds a flow whose only signal is a round-trip ring, asserts the resulting `Alert` carries a `roundtrip:` reason and the expected score contribution, and the coverage report no longer lists 286-289 as missed. | `uv run pytest tests/ --cov=src --cov-report=term-missing -q` — `laundering_detect.py` Missing column shows no `286-289` |
-| V2 | **Residual uncovered error/edge branches.** These are real guard clauses and early returns, not dead code; the 90% gate passes over them. `icm.py`: 51 (empty `prizes` guard), 74 (zero-chip equity return), 116→121 (partial), 129, 176 (`inf` bubble factor), 203 (`pot_after_call` guard). `poker_engine.py`: 245 (duplicate-card guard), 257 (tie branch in showdown), 285 (>5-card board guard), 324, 350→346 (partial), 366/374/380 (`None` returns from category detectors), 414 (pot/to-call guard). `laundering_detect.py`: 78, 152, 208, 210. `laundering_network.py`: 162, 182, 220→233. `urban_routes.py`: 309, 316, 318. `opponent_bayes.py`: 103 (uniform prior fallback). `poker_cfr.py`: 70. `manuscript_variables.py`: 255. | as listed | Inputs added that reach each branch — the tie branch (`poker_engine.py:257`) and the `inf` bubble factor (`icm.py:176`) first, since both are silent-wrong-answer paths rather than raises. Per-module coverage rises and the named lines leave the Missing column. | `uv run pytest tests/ --cov=src --cov-report=term-missing -q` |
-| V3 | **Cross-detector agreement is claimed but asserted only in two separate places.** The conclusion says two independent detectors converge on the same account; today `tests/test_scenarios.py:50` pins the typology detector and `:130-132` pins the network detector, each in isolation. Nothing fails if one detector silently starts naming a different account. | claim: `manuscript/04_conclusion.md:18-20`, `manuscript/03_results.md:100`; assertions: `tests/test_scenarios.py:50,130-132` | One test computes both snapshots and asserts they name the *same* account, with a negative control showing the assertion goes red when one detector's verdict is redirected to a different player. | `uv run pytest tests/test_scenarios.py -k agreement -v` |
+| V2 | **Residual uncovered error/edge branches.** These are real guard clauses and early returns, not dead code; the 90% gate passes over them. Current misses: `icm.py`: 51, 81, 123→128, 136, 210. `poker_engine.py`: 245, 285, 324, 350→346, 366, 374, 380, 393, 424. `laundering_detect.py`: 78, 153, 209, 211. `laundering_network.py`: 162, 182, 220→233. `urban_routes.py`: 309, 316, 318. `opponent_bayes.py`: 103 (uniform prior fallback, provably unreachable). `poker_cfr.py`: 70. `manuscript_variables.py`: 303. | as listed | Inputs added that reach the remaining branches so the named lines leave the Missing column. | `uv run pytest tests/ --cov=src --cov-report=term-missing -q` |
 | V4 | **The AA-vs-KK oracle is measurably blind to hand-category ranking swaps.** Measured, not assumed: `best_hand` selecting the worst five-card subset moves it to 72.6% (red), but 6 of 7 category-ranking swaps moved it by <0.1 point and passed inside the ±2.0 tolerance. Those swaps are caught only by the separate ranking oracle. Carried forward from `../output/verify/casino_royale_2006.unresolved.json` item 2. | `tests/test_poker_engine.py:268-290` (oracle), `:228` / `:243` (the ranking/kicker oracles that cover the gap) | One oracle covers both — either exact preflop enumeration (C(48,5) per matchup) replacing the sampled measurement, or a published matchup chosen so that category order decides the result. Demonstrated by re-running the 7 ranking-swap injections against the equity oracle alone and getting 7/7 red. | `uv run pytest tests/test_poker_engine.py -k published -v`, then re-inject each swap in `poker_engine.py` and confirm this test alone fails |
-| V5 | **No `fold` has ever been produced on the production path.** The canonical scenario always clears the pot-odds threshold, so `scenarios.poker_snapshot` has only ever emitted `raise`/`call`. `recommend_action` returning `fold` is proven only in unit tests (`tests/test_poker_engine.py:354`, `:360`), never through the snapshot the manuscript, the figures, and `mission.execute` all read. | path: `src/casino_royale_2006/scenarios.py:143-192`; constants `POKER_POT`/`POKER_TO_CALL` at `:66-67` | A second scenario (parameterized pot/to-call, not a second canonical scene) whose correct answer is `fold` is run through `poker_snapshot` and asserted, so the snapshot path is shown able to say no. | `uv run pytest tests/test_scenarios.py -k fold -v` |
 
 ### Documentation
 
@@ -85,7 +85,7 @@ Accepted and deliberate. Recorded here so they are not re-litigated as defects.
   per-module non-claims (ICM's proportional-finish assumption, the untuned
   laundering thresholds, declared-not-fitted Dirichlet priors, the un-calibrated
   network risk score, the fixed-cost route model, non-medical toxicology) are
-  stated in `manuscript/07_scope_and_related_work.md` and are deliberate scope,
+  stated in `docs/manuscript/07_scope_and_related_work.md` and are deliberate scope,
   not backlog.
 - **Only one canonical scenario exists** (`scenarios.py`, `SEED = 17`). That is
   the design: one number computed once is the number shown everywhere. V5 asks
@@ -103,11 +103,11 @@ outcome is what it produced.
 cd bond-casino_royale_2006
 
 uv run pytest tests/ --cov=src --cov-fail-under=90 -q
-#   -> 190 passed; TOTAL 97.13% line+branch; "Required test coverage of 90% reached"
+#   -> 218 passed; TOTAL 97.52% line+branch; "Required test coverage of 90% reached"
 
 uv run ruff check src/ scripts/ tests/          # -> All checks passed!
-uv run ruff format --check src/ scripts/ tests/ # -> 38 files already formatted
-uv run mypy src/ scripts/                       # -> no issues found in 23 source files
+uv run ruff format --check src/ scripts/ tests/ # -> 43 files already formatted
+uv run mypy src/ scripts/                       # -> no issues found in 24 source files
 
 uv run python scripts/00_preflight.py                    # -> protocol conformance + slug, exit 0
 uv run python scripts/z_generate_manuscript_variables.py # -> 66 tokens, 9 sections, 4 figures, exit 0
@@ -152,7 +152,7 @@ all exit 0. Working tree committed clean.
 
 ### Manuscript
 
-- `manuscript/02_methodology.md` now states the range-fidelity guarantee (an
+- `docs/manuscript/02_methodology.md` now states the range-fidelity guarantee (an
   offsuit class is always sampled with two different suits).
 - Regenerated `output/data/manuscript_variables.json` + resolved prose + the 4
   figures; byte-identical across a clock tick. The corrected range moved the

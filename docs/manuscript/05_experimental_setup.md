@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Mission identity and publication metadata live in `manuscript/config.yaml`
+Mission identity and publication metadata live in `docs/manuscript/config.yaml`
 (title, subtitle, film slug, codename, version, keywords, authorship). The
 engine scenario parameters live in `src/casino_royale_2006/scenarios.py` as
 module constants (`POKER_SCENARIO`, `LAUNDERING_PLAYERS`, `ROUTE_GRID`,

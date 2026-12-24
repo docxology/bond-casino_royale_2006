@@ -111,7 +111,7 @@ def test_plan_poker_range_matches_execution():
 def test_input_hash_tracks_every_scenario_constant(monkeypatch):
     from casino_royale_2006 import __version__, mission
 
-    assert mission._PACKAGE_VERSION == __version__
+    assert __version__ == mission._PACKAGE_VERSION
 
     baseline = mission._input_hash()
     mutations = {
