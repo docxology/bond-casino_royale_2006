@@ -140,6 +140,57 @@ ICM_WIN_PROB = 0.30
 ICM_POT_AFTER_CALL = 1800
 
 
+def scenario_fingerprint_payload() -> dict[str, object]:
+    """Every canonical constant that feeds :func:`full_snapshot`, serializable.
+
+    Provenance hashes this payload so a change to *any* input that moves a
+    mission result also moves :attr:`Provenance.input_hash`. Keep this in sync
+    with the constants read by the ``*_snapshot`` functions.
+    """
+    return {
+        "seed": SEED,
+        "poker": {
+            "hero": list(POKER_HERO),
+            "board": list(POKER_BOARD),
+            "opponent_archetype": POKER_OPPONENT_ARCHETYPE,
+            "range_archetype": POKER_RANGE_ARCHETYPE,
+            "range_hands": POKER_RANGE_HANDS,
+            "simulations": POKER_SIMULATIONS,
+            "pot": POKER_POT,
+            "to_call": POKER_TO_CALL,
+            "bayes_history": list(BAYES_HISTORY),
+        },
+        "laundering": {
+            "players": LAUNDERING_PLAYERS,
+            "ticks": LAUNDERING_TICKS,
+            "launderer": LAUNDERER,
+        },
+        "routes": {
+            "grid": ROUTE_GRID,
+            "from": ROUTE_FROM,
+            "to": ROUTE_TO,
+            "fast_weights": list(ROUTE_FAST_WEIGHTS),
+            "safe_weights": list(ROUTE_SAFE_WEIGHTS),
+        },
+        "poison": {
+            "n_samples": POISON_N_SAMPLES,
+            "index": POISON_INDEX,
+        },
+        "cfr": {
+            "strengths": CFR_STRENGTHS,
+            "iterations": CFR_ITERATIONS,
+        },
+        "icm": {
+            "stacks": list(ICM_STACKS),
+            "prizes": list(ICM_PRIZES),
+            "player": ICM_PLAYER,
+            "to_call": ICM_TO_CALL,
+            "win_prob": ICM_WIN_PROB,
+            "pot_after_call": ICM_POT_AFTER_CALL,
+        },
+    }
+
+
 def poker_snapshot(
     seed: int = SEED, *, pot: float | None = None, to_call: float | None = None
 ) -> dict[str, object]:

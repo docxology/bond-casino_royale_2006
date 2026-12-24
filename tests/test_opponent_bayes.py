@@ -78,3 +78,23 @@ def test_expected_aggression_range():
     for _ in range(10):
         model.update("call")
     assert 0.0 <= model.expected_aggression() <= 1.0
+
+
+def test_expected_aggression_includes_folds_in_denominator():
+    """The documented rate is (raises + bets) / all actions, folds included."""
+    model = ob.BayesianOpponentModel("folds")
+    for action in ("raise", "call", "fold"):
+        model.update(action)
+
+    posterior = model.posterior()
+    manual = sum(
+        posterior[name] * (alpha[0] + alpha[1]) / sum(alpha)
+        for name in ob.ARCHETYPES
+        for alpha in (ob.ARCHETYPE_ALPHAS[name],)
+    )
+    assert model.expected_aggression() == pytest.approx(manual)
+
+    tight_passive = ob.ARCHETYPE_ALPHAS["tight-passive"]
+    assert (tight_passive[0] + tight_passive[1]) / sum(tight_passive) == pytest.approx(
+        1.5 / 8.0
+    )

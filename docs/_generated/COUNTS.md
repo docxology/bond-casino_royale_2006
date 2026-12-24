@@ -8,9 +8,7 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 
 ## Test suite
 
-- **208 tests passed**, 0 skipped, 0 failed (2026-11-04, Python 3.14.9; the
-  208th is `tests/test_vendor_provenance.py`, added with the vendored `bond-api`
-  copy).
+- **214 tests passed**, 0 skipped, 0 failed (2026-12-23, Python 3.15.2).
 - Zero mocks: no `unittest.mock` / `MagicMock` / `@patch` / `create_autospec`
   in `tests/` or `src/`.
 - Deterministic: fixed seeds, seeded RNG, fully enumerated CFR / ICM / Bayesian

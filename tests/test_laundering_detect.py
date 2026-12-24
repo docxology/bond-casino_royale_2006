@@ -62,6 +62,26 @@ def test_betweenness_collection_hub():
     assert bc["hub"] > 0.0
 
 
+def test_betweenness_pure_collection_sink():
+    """A pure sink hub (no onward edge) must still score as the collection hub.
+
+    The metric is documented as an undirected view, so paths *into* the hub
+    count as they would for a redistribution node.
+    """
+    txns = (
+        ld.ChipTransaction("cage", "x1", 1000.0, 0, "cash_in"),
+        ld.ChipTransaction("cage", "x2", 1000.0, 1, "cash_in"),
+        ld.ChipTransaction("cage", "x3", 1000.0, 2, "cash_in"),
+        ld.ChipTransaction("x1", "hub", 990.0, 3, "transfer"),
+        ld.ChipTransaction("x2", "hub", 990.0, 4, "transfer"),
+        ld.ChipTransaction("x3", "hub", 990.0, 5, "transfer"),
+    )
+    bc = ld.MovementGraph(txns).betweenness()
+    assert bc["hub"] > 0.0
+    assert bc["hub"] == max(bc.values())
+    assert bc["hub"] > bc["x1"]
+
+
 # -------------------------------------------------- typology primitives -----
 def test_structuring_count_band():
     txns = (

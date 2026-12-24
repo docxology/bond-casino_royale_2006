@@ -45,6 +45,18 @@ REQUIRED = (
 #: The project metadata a `directory` source is resolved from, at the copy's root.
 METADATA_FILES = ("pyproject.toml", "LICENSE", "README.md")
 
+#: Directories and suffixes the interpreter/build writes into a copy. They are
+#: never part of the recorded set, so they must not be treated as drift.
+_ARTIFACT_DIRS = frozenset({"__pycache__", "build"})
+_ARTIFACT_SUFFIXES = frozenset({".pyc", ".pyo"})
+
+
+def is_artifact(path: Path) -> bool:
+    """Whether ``path`` is interpreter/build output rather than copied source."""
+    if path.suffix in _ARTIFACT_SUFFIXES:
+        return True
+    return any(part in _ARTIFACT_DIRS or part.endswith(".egg-info") for part in path.parts)
+
 
 def default_module_path(distribution: str) -> str:
     """The copied module tree for a distribution: ``bond-api`` -> ``src/bond_api``.
@@ -117,7 +129,11 @@ class Manifest:
         tree = self.directory / self.module_path
         if not tree.is_dir():
             raise SystemExit(f"{tree} does not exist; the copy is incomplete")
-        found = [path for path in tree.rglob("*") if path.is_file()]
+        found = [
+            path
+            for path in tree.rglob("*")
+            if path.is_file() and not is_artifact(path.relative_to(self.directory))
+        ]
         return sorted(str(path.relative_to(self.directory)) for path in found)
 
     def note_text(self) -> str:
@@ -290,7 +306,11 @@ def refresh_from(
     manifest.sha = source_sha(source, given)
     wanted = [name for name in METADATA_FILES if (source / name).is_file()]
     tree = source / manifest.module_path
-    wanted += sorted(str(path.relative_to(source)) for path in tree.rglob("*") if path.is_file())
+    wanted += sorted(
+        str(path.relative_to(source))
+        for path in tree.rglob("*")
+        if path.is_file() and not is_artifact(path.relative_to(source))
+    )
     for name in wanted:
         destination = manifest.directory / name
         destination.parent.mkdir(parents=True, exist_ok=True)
