@@ -141,6 +141,5 @@ class BayesianOpponentModel:
         for archetype, prob in post.items():
             alpha = ARCHETYPE_ALPHAS[archetype]
             aggressive = alpha[0] + alpha[1]
-            passive = alpha[2]
-            total += prob * (aggressive / (aggressive + passive))
+            total += prob * (aggressive / sum(alpha))
         return total

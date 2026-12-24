@@ -19,6 +19,7 @@ provenance. Nothing here is a stub; the numbers are live engine output.
 from __future__ import annotations
 
 import hashlib
+import json
 
 from bond_api.protocol import (
     Asset,
@@ -41,18 +42,21 @@ from casino_royale_2006.gadgets import GADGETS
 
 __all__ = ["GADGET_REGISTRY", "MissionProvider", "register_gadgets"]
 
-_PACKAGE_VERSION = "0.1.0"
+_PACKAGE_VERSION = _mission_pkg_version
 _FILM = "casino_royale_2006"
 _CODENAME = "LE CHIFFRE"
 
 
 def _input_hash() -> str:
     """Deterministic fingerprint of the canonical scenario (no wall clock)."""
-    payload = (
-        f"{_FILM}|{_mission_pkg_version}|"
-        f"{scenarios.POKER_SCENARIO['hero']}|{scenarios.LAUNDERER}|"
-        f"{scenarios.ROUTE_GRID}|{scenarios.POISON_N_SAMPLES}|"
-        f"{scenarios.CFR_STRENGTHS}|{scenarios.ICM_STACKS}|{scenarios.ICM_PLAYER}"
+    payload = json.dumps(
+        {
+            "film": _FILM,
+            "package_version": _PACKAGE_VERSION,
+            "scenario": scenarios.scenario_fingerprint_payload(),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
@@ -137,7 +141,11 @@ class MissionProvider:
         """Plan one deterministic step per concept engine."""
         return MissionPlan(
             steps=(
-                Step(name="poker", action="equity_vs_range", params={"range": "tight"}),
+                Step(
+                    name="poker",
+                    action="equity_vs_range",
+                    params={"range": scenarios.POKER_RANGE_ARCHETYPE},
+                ),
                 Step(
                     name="cfr",
                     action="solve_river_toy",

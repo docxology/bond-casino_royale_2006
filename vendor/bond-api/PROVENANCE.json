@@ -28,5 +28,5 @@
     "src/bond_api/serialization.py": "1ffe0eaa3d427e7a96716c2eeef13b0290103ba94cf0913644112a2610e17e4b"
   },
   "aggregate_sha256": "2e8fa087be0431ad567cb2d99bd5474a9336ea68deb74743d8652a539dfe25bf",
-  "checker_sha256": "0171f2f7672640814ea4b73e0bff80611875635d1e2cba1e837cd1fcae8aa799"
+  "checker_sha256": "6f48fca0042823a6ca6b02ca612651d02fc25205c8b19c2893ef0e465cc6d249"
 }

@@ -99,6 +99,40 @@ def test_execute_deterministic():
     assert results_a == results_b
 
 
+def test_plan_poker_range_matches_execution():
+    provider = MissionProvider()
+    plan = provider.plan(provider.brief())
+    poker_step = next(step for step in plan.steps if step.name == "poker")
+    assert poker_step.params["range"] == scenarios.poker_snapshot()["range"]
+    outcome = provider.execute(plan)
+    assert outcome.results["poker"]["action"] in {"fold", "call", "raise"}
+
+
+def test_input_hash_tracks_every_scenario_constant(monkeypatch):
+    from casino_royale_2006 import __version__, mission
+
+    assert mission._PACKAGE_VERSION == __version__
+
+    baseline = mission._input_hash()
+    mutations = {
+        "POKER_BOARD": ("Ks", "Qd", "Jc"),
+        "POKER_POT": 4_000_000.0,
+        "POKER_RANGE_HANDS": 12,
+        "POKER_SIMULATIONS": 500,
+        "BAYES_HISTORY": ("call", "fold"),
+        "LAUNDERING_TICKS": 12,
+        "ROUTE_TO": "r5_5",
+        "POISON_INDEX": 0,
+        "CFR_ITERATIONS": 50,
+        "ICM_PRIZES": (100.0, 50.0, 25.0),
+        "ICM_WIN_PROB": 0.5,
+    }
+    for name, value in mutations.items():
+        with monkeypatch.context() as patch:
+            patch.setattr(scenarios, name, value)
+            assert mission._input_hash() != baseline, name
+
+
 def test_debrief_lessons():
     provider = MissionProvider()
     outcome = provider.execute(provider.plan(provider.brief()))

@@ -85,13 +85,14 @@ class MovementGraph:
     transactions: tuple[ChipTransaction, ...]
 
     def __post_init__(self) -> None:
-        self._adj: dict[str, list[str]] = {}
+        self._undirected: dict[str, list[str]] = {}
         # A dict (insertion-ordered), not a set: set iteration order over
         # strings depends on PYTHONHASHSEED, which would make node order -
         # and therefore alert order out of `detect` - vary between processes.
         self._players: dict[str, None] = {}
         for t in self.transactions:
-            self._adj.setdefault(t.source, []).append(t.target)
+            self._undirected.setdefault(t.source, []).append(t.target)
+            self._undirected.setdefault(t.target, []).append(t.source)
             self._players.setdefault(t.source)
             self._players.setdefault(t.target)
 
@@ -147,7 +148,7 @@ class MovementGraph:
             while queue:
                 node = queue.popleft()
                 stack.append(node)
-                for nb in self._adj.get(node, []):
+                for nb in self._undirected.get(node, []):
                     if nb not in self._players:
                         continue
                     if dist[nb] < 0:
