@@ -12,7 +12,7 @@ clock). Re-running `run_mission` twice yields identical results.
 produces byte-identical `output/data/manuscript_variables.json` and
 `output/manuscript/*.md`. Nothing in that path reads a clock: the manuscript's
 publication stamp is the `MANUSCRIPT_DATE` token, read from the committed
-`publication.date` field of `manuscript/config.yaml` (currently
+`publication.date` field of `docs/manuscript/config.yaml` (currently
 {{MANUSCRIPT_DATE}}), so it moves only when a human edits and commits it. The
 claim covers the token mapping and the resolved prose; it does not extend to
 the rendered `output/figures/*.png`, whose bytes depend on the installed
@@ -49,7 +49,7 @@ after any run.
   own braces into the published PDF while passing the first check, which looks
   only for the double-brace form. `manuscript_variables.find_malformed_tokens`
   is the detector; `tests/test_manuscript_variables.py` pins both. See
-  `manuscript/SYNTAX.md` for the literal syntax.
+  `docs/manuscript/SYNTAX.md` for the literal syntax.
 - **Lineage**: `rg "template[_]code_project"` returns nothing outside any
   doc that explicitly describes the check.
 - **Type & format**: `uv run ruff check && uv run ruff format` and

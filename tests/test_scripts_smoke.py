@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -141,3 +142,27 @@ def test_manifest_variables_script_writes_artifacts():
     assert data["POKER_ACTION"] in {"fold", "call", "raise"}
     assert (ROOT / "output/figures/poker_decision.png").is_file()
     assert (ROOT / "output/figures/digitalis_curve.png").is_file()
+
+
+_IMAGE_REF = re.compile(r"!\[[^\]]*\]\(([^)]+)\)", re.DOTALL)
+
+
+def test_generated_sections_resolve_every_figure_reference():
+    """Every image link in a generated section must exist from the render root.
+
+    Regression: the source embedded ``../output/figures/...``, which from
+    ``output/manuscript/`` resolved to ``output/output/figures/...`` and made
+    Pandoc silently drop all four figures.
+    """
+    result = _run("z_generate_manuscript_variables.py")
+    assert result.returncode == 0, result.stderr
+    sections = sorted((ROOT / "output/manuscript").glob("[0-9]*.md"))
+    assert sections, "expected generated manuscript sections"
+    refs = 0
+    for section in sections:
+        for target in _IMAGE_REF.findall(section.read_text(encoding="utf-8")):
+            assert not target.startswith(("http://", "https://"))
+            resolved = (section.parent / target).resolve()
+            assert resolved.is_file(), f"{section.name}: {target} does not resolve to a file"
+            refs += 1
+    assert refs == 4, f"expected all four figure references, found {refs}"

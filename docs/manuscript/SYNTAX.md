@@ -25,12 +25,18 @@ section (`[0-9]*.md`); pass `--allow-draft` to relax for early drafts.
 Pandoc-crossref syntax. Define a figure with a `{#fig:label}` anchor and
 reference it with `[@fig:label]` (parenthetical) or `@fig:label` (narrative).
 
-| Label | File (PNG) | Renderer in `src/casino_royale_2006/figures/` |
-|---|---|---|
-| `{#fig:poker}` | `../output/figures/poker_decision.png` | `render_poker_decision()` |
-| `{#fig:digitalis}` | `../output/figures/digitalis_curve.png` | `render_digitalis_curve()` |
-| `{#fig:cfr}` | `../output/figures/cfr_convergence.png` | `render_cfr_convergence()` |
-| `{#fig:icm}` | `../output/figures/icm_bubble.png` | `render_icm_bubble()` |
+Source sections under `docs/manuscript/` link figures as
+`../../output/figures/<name>.png`, which resolves from the source directory.
+`resolve_manuscript_tree()` rewrites that prefix to be relative to the resolved
+output directory; generated sections under `output/manuscript/` therefore
+contain `../figures/<name>.png`, which Pandoc resolves from the render root.
+
+| Label | Source path | Generated path | Renderer in `src/casino_royale_2006/figures/` |
+|---|---|---|---|
+| `{#fig:poker}` | `../../output/figures/poker_decision.png` | `../figures/poker_decision.png` | `render_poker_decision()` |
+| `{#fig:digitalis}` | `../../output/figures/digitalis_curve.png` | `../figures/digitalis_curve.png` | `render_digitalis_curve()` |
+| `{#fig:cfr}` | `../../output/figures/cfr_convergence.png` | `../figures/cfr_convergence.png` | `render_cfr_convergence()` |
+| `{#fig:icm}` | `../../output/figures/icm_bubble.png` | `../figures/icm_bubble.png` | `render_icm_bubble()` |
 
 ## Citations
 

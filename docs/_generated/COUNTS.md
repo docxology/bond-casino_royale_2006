@@ -8,17 +8,17 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 
 ## Test suite
 
-- **214 tests passed**, 0 skipped, 0 failed (2026-12-23, Python 3.15.2).
+- **218 tests passed**, 0 skipped, 0 failed (2026-12-24, Python 3.15.2).
 - Zero mocks: no `unittest.mock` / `MagicMock` / `@patch` / `create_autospec`
   in `tests/` or `src/`.
 - Deterministic: fixed seeds, seeded RNG, fully enumerated CFR / ICM / Bayesian
   engines, and no wall-clock anywhere on the persisted-artifact path — the
   manuscript's publication stamp is the committed `publication.date` in
-  `manuscript/config.yaml`, not `datetime.now()`.
+  `docs/manuscript/config.yaml`, not `datetime.now()`.
 
 ## Coverage on `src/`
 
-- **97.51%** line + branch (gate: `--cov-fail-under=90`), `branch = true`.
+- **97.52%** line + branch (gate: `--cov-fail-under=90`), `branch = true`.
 - At 100%: `mission.py`, `scenarios.py`, `gadgets.py`, `poison_detect.py`,
   `figures/plotting.py`.
 - Lowest module: `icm.py` at 94.27%. The residual misses across `icm.py` and

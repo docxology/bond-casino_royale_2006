@@ -164,6 +164,17 @@ def test_synthetic_flow_deterministic():
     assert f1
 
 
+def test_synthetic_flow_horizon_changes_the_flow():
+    """``ticks`` is a real horizon: a shorter one yields a strict prefix."""
+    short = ld.synthetic_flow(17, num_players=8, ticks=1)
+    long = ld.synthetic_flow(17, num_players=8, ticks=999)
+    assert short != long
+    assert short == long[: len(short)]
+    assert all(t.tick < 1 for t in short)
+    assert all(t.tick < 999 for t in long)
+    assert len(short) < len(long)
+
+
 # ------------------------------------------------- round-2 regression --------
 def test_detect_round_trip_contributes_a_ring_reason():
     """Regression: ring scoring must actually run inside ``detect``.

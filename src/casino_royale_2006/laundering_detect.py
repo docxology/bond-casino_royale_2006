@@ -322,7 +322,7 @@ def synthetic_flow(
     seed: int,
     *,
     num_players: int = 8,
-    ticks: int = 30,
+    ticks: int = 40,
     launderer: str = "LeChiffre",
 ) -> tuple[ChipTransaction, ...]:
     """Generate a deterministic casino scene with one planted launderer.
@@ -333,6 +333,9 @@ def synthetic_flow(
     just under :data:`STRUCTURING_THRESHOLD`) into a counterparty laundering
     account, then a near-full cash-out - the exact structure :func:`detect`
     should flag.
+
+    ``ticks`` is a real horizon: only transactions whose tick is strictly less
+    than it are returned, so a shorter horizon yields a smaller (prefix) flow.
     """
     rng = random.Random(seed)
     transactions: list[ChipTransaction] = []
@@ -360,7 +363,7 @@ def synthetic_flow(
         transactions.append(ChipTransaction(launderer, friend, 9800.0, tick, "transfer"))
     tick += 1
     transactions.append(ChipTransaction(launderer, "cage", 140000.0, tick, "cash_out"))
-    return tuple(transactions)
+    return tuple(t for t in transactions if t.tick < ticks)
 
 
 def _player_names(num_players: int) -> tuple[str, ...]:
