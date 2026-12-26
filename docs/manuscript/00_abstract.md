@@ -1,8 +1,8 @@
 # Abstract
 
-**{{MISSION_TITLE}}** is the special-agent mission software for the film
-*Casino Royale* (2006), mission codename **{{MISSION_CODENAME}}**. It packages
-{{NUM_CONCEPT_MODULES}} deterministic, infrastructure-free domain modules —
+**Casino Royale: LE CHIFFRE — Special-Agent Mission Software** is the special-agent mission software for the film
+*Casino Royale* (2006), mission codename **LE CHIFFRE**. It packages
+8 deterministic, infrastructure-free domain modules —
 a Texas hold'em game-theory engine plus a counterfactual-regret (CFR) solver
 and the tournament Independent Chip Model, a Bayesian opponent-archetype
 inference model, a chip-movement money-laundering detector plus network-level
@@ -11,27 +11,27 @@ financial-crime analytics, a parkour mobility-graph router, and a digitalis
 the frozen BOND-API protocol.
 
 The cores are exercised on one canonical scenario (seed-stable, no wall-clock
-in provenance). Against the {{POKER_RANGE}} range Le Chiffre's observed
-{{POKER_OPPONENT_ARCHETYPE}} tendencies select, the engine prices the hero hand
-on the final board at {{POKER_EQUITY_PCT}}% equity against a pot-odds
-break-even of {{POKER_BREAK_EVEN_PCT}}%, a margin of {{POKER_MARGIN_PCT}}% that
-recommends **{{POKER_ACTION}}**. CFR on the river
-toy game converges to an average regret of {{CFR_AVG_REGRET}} (polar
-equilibrium, game value {{CFR_GAME_VALUE}}), ICM prices the freezeout bubble
-at factor {{ICM_BUBBLE_FACTOR}}, and the Bayesian model reads Le Chiffre as
-**{{BAYES_ARCHETYPE}}** (aggressive posterior {{BAYES_AGGRESSIVE_POSTERIOR}}).
-The chip-flow scanner ingests {{LAUNDER_TRANSACTIONS}} movements across
-{{LAUNDER_PLAYERS}} players and flags the planted smurfer with a composite
-score of {{LAUNDER_SCORE}} ({{LAUNDER_ALERTS}} alert(s) total), confirmed by
-the network detector at risk {{NET_LAUNDERER_RISK}}. On the
-{{ROUTE_GRID}}×{{ROUTE_GRID}} quarter the speed-weighted solve short-cuts via
-the rooftops (cost {{ROUTE_FASTEST_COST}}, against {{ROUTE_SAFEST_COST_UNDER_FAST}}
+in provenance). Against the loose range Le Chiffre's observed
+loose-aggressive tendencies select, the engine prices the hero hand
+on the final board at 45.62% equity against a pot-odds
+break-even of 16.67%, a margin of 28.96% that
+recommends **raise**. CFR on the river
+toy game converges to an average regret of 0.001 (polar
+equilibrium, game value 0.0974), ICM prices the freezeout bubble
+at factor 1.411, and the Bayesian model reads Le Chiffre as
+**loose-aggressive** (aggressive posterior 0.986).
+The chip-flow scanner ingests 41 movements across
+8 players and flags the planted smurfer with a composite
+score of 2 (1 alert(s) total), confirmed by
+the network detector at risk 0.98. On the
+6×6 quarter the speed-weighted solve short-cuts via
+the rooftops (cost 36.53, against 103.39
 for the ground route under that same weighting) while the risk-weighted solve
-stays on the street (cost {{ROUTE_SAFEST_COST}}, against
-{{ROUTE_FASTEST_COST_UNDER_SAFE}} for the rooftop route under *that* weighting)
+stays on the street (cost 15.31, against
+17.95 for the rooftop route under *that* weighting)
 — each optimal only under its own objective. The tox triage isolates the spiked martini
-{{POISON_SPIKED_INDEX}} of {{POISON_SAMPLES}} samples at {{POISON_DIGOXIN}}
-ng/mL digoxin ({{POISON_GRADE}} toxicity, posterior {{POISON_POSTERIOR}}).
+3 of 5 samples at 4.5
+ng/mL digoxin (severe toxicity, posterior 0.95).
 
 Every result shown here, and in the sections that follow, is computed live from
 the engines at manuscript-generation time — none is hand-authored.
