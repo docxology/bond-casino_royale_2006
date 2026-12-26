@@ -510,3 +510,64 @@ def test_exact_equity_records_ties_on_a_paired_flop():
     win_a, tie, win_b = pe.exact_equity_turn_river(a, b, flop)
     assert win_a + tie + win_b == pytest.approx(1.0)
     assert tie > 0.0
+
+
+def test_exact_equity_turn_river_rejects_duplicate_cards():
+    with pytest.raises(ValueError):
+        pe.exact_equity_turn_river(
+            pe.parse_cards(["Ah", "Kd"]),
+            pe.parse_cards(["Kh", "Kc"]),
+            pe.parse_cards(["Ah", "2c", "3c"]),
+        )
+
+
+def test_monte_carlo_equity_rejects_board_longer_than_five():
+    with pytest.raises(ValueError):
+        pe.monte_carlo_equity(
+            (pe.parse_cards(["Ah", "Kh"]), pe.parse_cards(["Qd", "Qs"])),
+            pe.parse_cards(["2c", "3d", "4h", "5s", "7c", "8d"]),
+            10,
+            random.Random(1),
+        )
+
+
+def test_equity_vs_range_samples_at_least_one_runout_per_hand():
+    hole = pe.parse_cards(["Ah", "Kh"])
+    opps = (pe.parse_cards(["Qd", "Qs"]), pe.parse_cards(["Jd", "Js"]))
+    # 1 simulation across 2 opponent hands: run = 1 // 2 = 0, clamped up to 1.
+    first = pe.equity_vs_range(hole, opps, (), 1, random.Random(5))
+    second = pe.equity_vs_range(hole, opps, (), 1, random.Random(5))
+    assert first == second
+    assert 0.0 <= first <= 1.0
+
+
+def test_cards_for_class_returns_none_for_each_undrawable_case():
+    rng = random.Random(7)
+    # pair class: only one ace left live
+    three_dead_aces = {pe.parse_card(c) for c in ("Ac", "Ad", "Ah")}
+    assert pe._cards_for_class("AA", three_dead_aces, rng) is None
+    # high/low rank exhausted: no king left live for AKo
+    all_kings = {pe.parse_card("K" + s) for s in pe.SUIT_CHARS}
+    assert pe._cards_for_class("AKo", all_kings, rng) is None
+    # suited class: no suit has both ranks live (clubs/diamonds lost the ace,
+    # hearts/spades lost the king)
+    no_common_suit = {pe.parse_card(c) for c in ("Ac", "Ad", "Kh", "Ks")}
+    assert pe._cards_for_class("AKs", no_common_suit, rng) is None
+    # offsuit class: the only live ace and the only live king share one suit
+    one_suited_pair = {pe.parse_card(c) for c in ("As", "Ad", "Ac", "Kc", "Kd", "Ks")}
+    assert pe._cards_for_class("AKo", one_suited_pair, rng) is None
+
+
+def test_iter_opponent_hands_skips_an_undrawable_class_and_yields_fewer():
+    three_dead_aces = {pe.parse_card(c) for c in ("Ac", "Ad", "Ah")}
+    rng = random.Random(7)
+    hands = list(pe.iter_opponent_hands(("AA", "KK"), three_dead_aces, rng, 1))
+    assert len(hands) == 1
+    assert all(pe.card_rank(card) == 13 for card in hands[0])  # two live kings
+
+
+def test_ev_of_call_validation_errors():
+    with pytest.raises(ValueError):
+        pe.ev_of_call(0.5, -1.0, 10.0)
+    with pytest.raises(ValueError):
+        pe.ev_of_call(0.5, 100.0, 0.0)

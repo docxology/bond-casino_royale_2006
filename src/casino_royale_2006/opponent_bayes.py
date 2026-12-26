@@ -98,9 +98,10 @@ class BayesianOpponentModel:
         log_weights = {a: math.log(ARCHETYPE_PRIOR[a]) + self.log_likelihood(a) for a in ARCHETYPES}
         max_log = max(log_weights.values())
         weights = {a: math.exp(lw - max_log) for a, lw in log_weights.items()}
+        # The maximum log-weight maps to exp(0) == 1.0, so ``total >= 1.0``
+        # always: an all-zero / uniform fallback is unreachable and is not
+        # kept as dead defensive code (TODO V2).
         total = sum(weights.values())
-        if total <= 0.0:
-            return {a: 1.0 / len(ARCHETYPES) for a in ARCHETYPES}
         return {a: weights[a] / total for a in ARCHETYPES}
 
     def predictive(self, action: str) -> float:

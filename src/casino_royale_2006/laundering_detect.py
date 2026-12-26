@@ -106,7 +106,7 @@ class MovementGraph:
 
     def total_in(self, player: str) -> float:
         """Total chip value received by ``player``."""
-        return sum(t.amount for t in self.transactions if t.target == player)
+        return sum(t.amount for t in _iter_incoming(self.transactions, player))
 
     def total_out(self, player: str) -> float:
         """Total chip value sent by ``player``."""

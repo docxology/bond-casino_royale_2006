@@ -96,3 +96,15 @@ def test_expected_aggression_includes_folds_in_denominator():
 
     tight_passive = ob.ARCHETYPE_ALPHAS["tight-passive"]
     assert (tight_passive[0] + tight_passive[1]) / sum(tight_passive) == pytest.approx(1.5 / 8.0)
+
+
+def test_posterior_stays_normalised_on_a_long_history_without_a_fallback():
+    # Log-sum-exp guarantees the largest weight is exp(0) == 1.0, so the
+    # normaliser is >= 1.0 and the posterior always sums to one; the old
+    # all-zero uniform fallback was unreachable and has been removed.
+    model = ob.BayesianOpponentModel("long")
+    for _ in range(400):
+        model.update("raise")
+    posterior = model.posterior()
+    assert sum(posterior.values()) == pytest.approx(1.0)
+    assert all(value > 0.0 for value in posterior.values())

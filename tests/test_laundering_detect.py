@@ -198,3 +198,30 @@ def test_detect_round_trip_contributes_a_ring_reason():
     assert "roundtrip:1" in reasons
     assert "structuring" in reasons  # ring coexists with the structured legs
     assert ring.score >= 1.5
+
+
+def test_movement_graph_total_in_uses_the_incoming_iterator():
+    graph = ld.MovementGraph(_triangle())
+    assert graph.total_in("A") == pytest.approx(10000.0 + 900.0)
+
+
+def test_betweenness_skips_a_neighbour_absent_from_the_player_set():
+    # Defensive guard: every neighbour registered from transactions is in the
+    # player set by construction, so the skip is only observable if the set
+    # is missing a node. It must skip rather than raise KeyError.
+    graph = ld.MovementGraph(_triangle())
+    graph._players.pop("B")
+    scores = graph.betweenness()
+    assert set(scores) == {"cage", "A", "C"}
+    assert all(score >= 0.0 for score in scores.values())
+
+
+def test_round_trips_ignores_non_transfer_and_below_threshold_return_legs():
+    out = ld.ChipTransaction("alice", "bob", 500.0, 1, "transfer")
+    non_transfer_back = ld.ChipTransaction("bob", "alice", 500.0, 2, "cash_out")
+    small_back = ld.ChipTransaction("bob", "alice", 50.0, 2, "transfer")
+    good_back = ld.ChipTransaction("bob", "alice", 500.0, 3, "transfer")
+    assert ld.round_trips((out, non_transfer_back, small_back), 10, 100.0) == ()
+    assert ld.round_trips((out, non_transfer_back, small_back, good_back), 10, 100.0) == (
+        ("alice", "bob"),
+    )
