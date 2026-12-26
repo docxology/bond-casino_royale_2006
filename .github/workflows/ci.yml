@@ -9,16 +9,51 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  quality-gates:
+    name: Test, lint, type, vendor, and manuscript gates
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv@v10.4.2
         with:
-          python-version: '3.12'
-      - name: Run tests
+          python-version-file: ".python-version"
+          enable-cache: true
+
+      - name: Sync dependencies (locked)
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        run: uv run --no-sync ruff check src/ scripts/ tests/
+
+      - name: Format check
+        run: uv run --no-sync ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run --no-sync mypy src/ scripts/
+
+      - name: Tests and coverage
+        run: uv run --no-sync pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Vendored bond-api provenance
+        run: uv run --no-sync python scripts/vendor.py --check
+
+      - name: Manuscript token regeneration determinism
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest pyyaml
-          python -m pytest -q
+          set -euo pipefail
+          uv run --no-sync python scripts/z_generate_manuscript_variables.py
+          first=$(find output -type f | sort | xargs sha256sum | sha256sum)
+          sleep 1
+          uv run --no-sync python scripts/z_generate_manuscript_variables.py
+          second=$(find output -type f | sort | xargs sha256sum | sha256sum)
+          echo "first:  $first"
+          echo "second: $second"
+          test "$first" = "$second"
