@@ -1,6 +1,6 @@
 # Methodology {#sec:methodology}
 
-This section defines all {{NUM_CONCEPT_MODULES}} algorithms. All are pure
+This section defines all 8 algorithms. All are pure
 Python; none imports a framework, `infrastructure.*`, or bond-api. Full
 signatures live in `src/casino_royale_2006/`: `poker_engine.py`,
 `poker_cfr.py`, `icm.py`, `opponent_bayes.py`, `laundering_detect.py`,
@@ -37,15 +37,15 @@ four compound labels (`tight`/`loose` × `passive`/`aggressive`);
 `RANGE_ARCHETYPES` starting-hand ranges — `tight` and `loose`, hand-enumerated
 as starting-hand *classes* (`AA`, `AKs`, `T9o`, …) rather than the full
 169-class hold'em space. On the canonical scenario Le Chiffre's observed
-history reads **{{POKER_OPPONENT_ARCHETYPE}}**, selecting the
-**{{POKER_RANGE}}** range of {{POKER_RANGE_CLASSES}} classes, from which
-{{POKER_RANGE_HANDS}} concrete pairs are drawn. `equity_vs_range` then averages
+history reads **loose-aggressive**, selecting the
+**loose** range of 30 classes, from which
+24 concrete pairs are drawn. `equity_vs_range` then averages
 the hero's Monte-Carlo equity over those pairs — the number the agent compares
 to the pot-odds price. Range fidelity is exact: a drawn hand is guaranteed
 to match its class, so an offsuit class (e.g. ``AKo``) is always sampled with
 two different suits and never silently treated as its suited sibling, which
 would tilt the averaged equity toward suited runouts. The same label also sets the raise threshold, via
-`recommended_raise_margin` ({{POKER_RAISE_MARGIN_PCT}}% here), which is passed
+`recommended_raise_margin` (10% here), which is passed
 to `recommend_action` as `raise_margin`.
 
 ## Chip-movement laundering detection (`laundering_detect.py`)
@@ -158,7 +158,7 @@ version, the seed, and a SHA-256 `input_hash` over the canonical scenario
 constants — never a wall-clock reading, so two runs are byte-identical.
 
 The published callables are declared separately, in the pure `gadgets.py`
-catalogue: {{NUM_GADGETS}} entries ({{GADGET_NAMES}}). Keeping the catalogue
+catalogue: 11 entries (poker_equity_vs_range, poker_cfr_solve, icm_exact_equity, icm_bubble_factor, chip_flow_detect, network_laundering_risk, parkour_shortest_path, parkour_build_city_quarter, parkour_profile, poison_identify_sample, bayesian_opponent). Keeping the catalogue
 out of the adapter means it can be counted and exercised without the protocol
 dependency present, which is what lets this manuscript state its size as a
 token rather than a hand-written number. `mission.register_gadgets` binds that

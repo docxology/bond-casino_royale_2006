@@ -6,7 +6,7 @@ This package is a **deterministic engineering exemplar**, not a licensed
 clinical or financial system. Its contributions are the algorithmic cores and
 the reproducibility discipline around them; the specific numeric constants are
 documented model choices, not regulatory thresholds. What each of the
-{{NUM_CONCEPT_MODULES}} modules does *not* claim:
+8 modules does *not* claim:
 
 - **Poker (`poker_engine.py`).** The engine prices hands and recommends
   actions; it is not a full solver (no perfect-information exploitation, no

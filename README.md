@@ -126,3 +126,7 @@ docs/                     behavioural rulebook, architecture, protocol, testing 
 > Canonical remote: <https://github.com/docxology/bond-casino_royale_2006>.
 > `bond-api` is vendored at `vendor/bond-api`, its upstream commit recorded in
 > `vendor/bond-api/PROVENANCE.json`, not a published index package.
+
+## Repository compliance pointers
+
+- License: [LICENSE](LICENSE) (MIT or as declared in the repository).

@@ -10,7 +10,7 @@ machine-readable metadata lives in the `.bib`.
   The contract this film package implements: protocol dataclasses, slug
   discovery, and the gadget registry. This package's only non-stdlib suite
   dependency.
-- **This package** (`casino_royale_2006`). The {{NUM_CONCEPT_MODULES}} domain
+- **This package** (`casino_royale_2006`). The 8 domain
   modules and the mission adapter described in [@sec:methodology].
 - Runtime libraries: the Python `random` module (seeded RNG), `matplotlib`
   (Agg backend, figures), and `PyYAML` (manuscript configuration).

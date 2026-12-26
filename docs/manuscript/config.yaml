@@ -1,42 +1,53 @@
-# LE CHIFFRE - Casino Royale (2006) mission manuscript configuration.
-# Identity tokens below are injected into prose via
-# src/casino_royale_2006/manuscript_variables.py; do not hand-author the
-# numeric results that come from the engines (they are computed live).
-
-title: "Casino Royale: LE CHIFFRE — Special-Agent Mission Software"
-subtitle: "Poker game theory and CFR, tournament ICM, Bayesian opponent inference, chip-flow and network-level laundering detection, parkour routing, and digitalis poison triage"
-film: "casino_royale_2006"
-codename: "LE CHIFFRE"
-version: "0.1.0"
-
+title: 'Casino Royale: LE CHIFFRE — Special-Agent Mission Software'
+subtitle: Poker game theory and CFR, tournament ICM, Bayesian opponent inference,
+  chip-flow and network-level laundering detection, parkour routing, and digitalis
+  poison triage
+film: casino_royale_2006
+codename: LE CHIFFRE
+version: 0.1.0
 keywords:
-  - "Texas hold'em"
-  - "pot odds"
-  - "hand equity"
-  - "counterfactual regret minimization"
-  - "Nash equilibrium"
-  - "Independent Chip Model"
-  - "tournament prize equity"
-  - "Bayesian opponent modelling"
-  - "Dirichlet-multinomial"
-  - "money-laundering detection"
-  - "chip movement"
-  - "transaction-network analytics"
-  - "PageRank"
-  - "community detection"
-  - "parkour routing"
-  - "mobility graphs"
-  - "digitalis"
-  - "poison detection"
-
-first_author: "Daniel Ari Friedman"
-institute: "Active Inference Institute"
-
+- Texas hold'em
+- pot odds
+- hand equity
+- counterfactual regret minimization
+- Nash equilibrium
+- Independent Chip Model
+- tournament prize equity
+- Bayesian opponent modelling
+- Dirichlet-multinomial
+- money-laundering detection
+- chip movement
+- transaction-network analytics
+- PageRank
+- community detection
+- parkour routing
+- mobility graphs
+- digitalis
+- poison detection
+first_author: Daniel Ari Friedman
+institute: Active Inference Institute
 publication:
-  # The manuscript's publication stamp, rendered as {{MANUSCRIPT_DATE}}. It is
-  # committed here on purpose: the generator reads no wall clock, so two
-  # regenerations produce byte-identical artifacts. Bump it by hand at release.
-  date: "2026-08-05"
-  license: "MIT"
-  loader: "BOND suite checkout (github.com/docxology/bond-casino_royale_2006)"
-  branding: "mission codename LE CHIFFRE"
+  date: '2026-08-05'
+  license: MIT
+  loader: BOND suite checkout (github.com/docxology/bond-casino_royale_2006)
+  branding: mission codename LE CHIFFRE
+  github_repository: docxology/bond-casino_royale_2006
+  repository_url: https://github.com/docxology/bond-casino_royale_2006
+paper:
+  title: 'Casino Royale: LE CHIFFRE — Special-Agent Mission Software'
+  version: 0.1.0
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 02_methodology.md
+- 03_results.md
+- 04_conclusion.md
+- 05_experimental_setup.md
+- 06_reproducibility.md
+- 07_scope_and_related_work.md
+- 99_references.md
+- preamble.md
+authors:
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
+  affiliation: Active Inference Institute

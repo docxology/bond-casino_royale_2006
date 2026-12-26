@@ -15,18 +15,18 @@ hardcodes a number.
 
 | Concept | Fixed inputs (seed `SEED`) |
 |---|---|
-| Poker | hero {{POKER_HERO}} on board {{POKER_BOARD}}, a {{POKER_RANGE}} opponent range, pot {{POKER_POT}} / to-call {{POKER_TO_CALL}}, every simulation seeded |
-| CFR | river toy game, {{CFR_STRENGTHS}} discrete strengths, {{CFR_ITERATIONS}} regret-matching sweeps, fully enumerated |
-| ICM | {{ICM_PLAYERS}}-player, 3-paid freezeout bubble (`ICM_STACKS`/`ICM_PRIZES`), short-stack player `ICM_PLAYER` |
+| Poker | hero KhKc on board As 7h 2d, a loose opponent range, pot 5,000,000 / to-call 1,000,000, every simulation seeded |
+| CFR | river toy game, 16 discrete strengths, 300 regret-matching sweeps, fully enumerated |
+| ICM | 4-player, 3-paid freezeout bubble (`ICM_STACKS`/`ICM_PRIZES`), short-stack player `ICM_PLAYER` |
 | Bayesian opponent | `BAYES_HISTORY`, Le Chiffre's observed action sequence |
-| Laundering | {{LAUNDER_PLAYERS}} players over a fixed tick horizon, one planted smurfer, {{LAUNDER_TRANSACTIONS}} movements |
+| Laundering | 8 players over a fixed tick horizon, one planted smurfer, 41 movements |
 | Network crime | the same canonical chip flow, re-read structurally (HHI / PageRank / communities / conservation) |
-| Routes | {{ROUTE_GRID}}×{{ROUTE_GRID}} city quarter ({{ROUTE_NODES}} nodes, {{ROUTE_EDGES}} directed edges), ground + rooftop layers, climbable profile |
-| Poison | {{POISON_SAMPLES}} tox panels, one spiked (`POISON_INDEX`) |
+| Routes | 6×6 city quarter (72 nodes, 312 directed edges), ground + rooftop layers, climbable profile |
+| Poison | 5 tox panels, one spiked (`POISON_INDEX`) |
 
 ## Software environment
 
-- Python {{PYTHON_VERSION}} (requires-python `>=3.11`)
+- Python 3.15 (requires-python `>=3.11`)
 - Dependencies: `bond-api` (the frozen protocol, vendored at `vendor/bond-api`),
   `matplotlib` (figures), `pyyaml` (config); dev: `pytest`, `pytest-cov`,
   `ruff`, `mypy`, `types-PyYAML`.

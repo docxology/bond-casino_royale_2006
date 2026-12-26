@@ -36,12 +36,12 @@ Four more answer the question each set piece raises once it is taken seriously:
    the washer from the shape of the flow alone. Module:
    `laundering_network.py`.
 
-Together these form the pure domain core ({{NUM_CONCEPT_MODULES}} concept
-modules: {{CONCEPT_MODULES}}), each deliberately free of any framework,
+Together these form the pure domain core (8 concept
+modules: poker_engine, poker_cfr, icm, opponent_bayes, laundering_detect, laundering_network, urban_routes, poison_detect), each deliberately free of any framework,
 `infrastructure.*` import, or bond-api dependency, so they stay importable in
 isolation. A thin adapter, `mission.py`, implements the frozen BOND-API
 `MissionProvider` (codename THE PROTOCOL) and folds their output into a single
-deterministic mission outcome, alongside a catalogue of {{NUM_GADGETS}}
+deterministic mission outcome, alongside a catalogue of 11
 published gadgets (`gadgets.py`) that other suite packages may call directly.
 
 ## Principles
@@ -59,7 +59,7 @@ published gadgets (`gadgets.py`) that other suite packages may call directly.
 
 ## Reader's guide
 
-Section [@sec:methodology] defines all {{NUM_CONCEPT_MODULES}} algorithms;
+Section [@sec:methodology] defines all 8 algorithms;
 [@sec:results] reports their outputs on the canonical scenario and shows the
 figures; [@sec:setup] documents configuration and the runtime environment;
 [@sec:reproducibility] covers determinism, artifact layout, and the

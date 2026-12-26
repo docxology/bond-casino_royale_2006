@@ -1,33 +1,35 @@
 cff-version: 1.2.0
-message: "Casino Royale (2006) LE CHIFFRE mission software (PROJECT BOND)."
-title: "Casino Royale: LE CHIFFRE — Special-Agent Mission Software"
-abstract: >
-  Deterministic special-agent mission software mapping the film's set pieces to
-  eight tested algorithms: a Texas hold'em game-theory engine, a counterfactual
-  regret minimization solver, the tournament Independent Chip Model, Bayesian
-  opponent-archetype inference, chip-movement money-laundering detection,
-  network-level financial-crime analytics, parkour mobility routing, and
-  digitalis poison triage, bound as a BOND-API MissionProvider.
+message: Casino Royale (2006) LE CHIFFRE mission software (PROJECT BOND).
+title: 'Casino Royale: LE CHIFFRE — Special-Agent Mission Software'
+abstract: 'Deterministic special-agent mission software mapping the film''s set pieces
+  to eight tested algorithms: a Texas hold''em game-theory engine, a counterfactual
+  regret minimization solver, the tournament Independent Chip Model, Bayesian opponent-archetype
+  inference, chip-movement money-laundering detection, network-level financial-crime
+  analytics, parkour mobility routing, and digitalis poison triage, bound as a BOND-API
+  MissionProvider.
+
+  '
 authors:
-  - family-names: Friedman
-    given-names: Daniel Ari
-    orcid: "https://orcid.org/0000-0001-6232-9096"
-    affiliation: "Active Inference Institute"
+- family-names: Friedman
+  given-names: Daniel Ari
+  orcid: https://orcid.org/0000-0001-6232-9096
+  affiliation: Active Inference Institute
 keywords:
-  - "Texas hold'em"
-  - "pot odds"
-  - "hand equity"
-  - "counterfactual regret minimization"
-  - "Independent Chip Model"
-  - "Bayesian opponent modelling"
-  - "money-laundering detection"
-  - "chip movement"
-  - "transaction-network analytics"
-  - "parkour routing"
-  - "mobility graphs"
-  - "digitalis"
-  - "poison detection"
+- Texas hold'em
+- pot odds
+- hand equity
+- counterfactual regret minimization
+- Independent Chip Model
+- Bayesian opponent modelling
+- money-laundering detection
+- chip movement
+- transaction-network analytics
+- parkour routing
+- mobility graphs
+- digitalis
+- poison detection
 license: MIT
 version: 0.1.0
 type: software
-repository-code: "https://github.com/docxology/bond-casino_royale_2006"
+repository-code: https://github.com/docxology/bond-casino_royale_2006
+date-released: '2026-12-26'

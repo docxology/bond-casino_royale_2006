@@ -13,7 +13,7 @@ produces byte-identical `output/data/manuscript_variables.json` and
 `output/manuscript/*.md`. Nothing in that path reads a clock: the manuscript's
 publication stamp is the `MANUSCRIPT_DATE` token, read from the committed
 `publication.date` field of `docs/manuscript/config.yaml` (currently
-{{MANUSCRIPT_DATE}}), so it moves only when a human edits and commits it. The
+2026-08-05), so it moves only when a human edits and commits it. The
 claim covers the token mapping and the resolved prose; it does not extend to
 the rendered `output/figures/*.png`, whose bytes depend on the installed
 Matplotlib and freetype build.
