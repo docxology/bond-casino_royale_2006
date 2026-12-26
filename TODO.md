@@ -24,7 +24,7 @@ this commit and each is remediated in shipped code, not merely in prose:
 
 | Audit finding | Where it was | Evidence it is closed |
 |---|---|---|
-| Fabricated AA-vs-KK oracle | `docs/testing_philosophy.md` | `tests/test_poker_engine.py:268` `test_preflop_aa_vs_kk_matches_published_equity` exists and runs |
+| Fabricated AA-vs-KK oracle | `docs/testing_philosophy.md` | `tests/test_poker_engine.py` `test_published_showdown_oracle` exists and runs (AA-vs-KK equity + seven published showdown matchups) |
 | Archetype → range selection did not exist | `docs/manuscript/02_methodology.md`, `docs/architecture.md` | `poker_engine.py:585 range_key_for_archetype`, `:610 range_for_archetype`, `ARCHETYPE_RANGE_KEYS` at `:570`; pinned by `tests/test_poker_engine.py:437-446` |
 | False "169 canonical hand classes" numeral | `docs/manuscript/02_methodology.md` | now `{{POKER_RANGE_CLASSES}}`; prose at `02_methodology.md:38-41` names 169 only as the space it is *not*; bound by `tests/test_manuscript_variables.py:171-186` |
 | "never a named suspect" contradicted by `as_dict` | `docs/architecture.md` | rewritten at `docs/architecture.md:92-97` to the precise sense (only `any_flagged` is a verdict); named verdict decided in `scenarios.named_verdict` (`scenarios.py:314`) |
@@ -37,12 +37,10 @@ this commit and each is remediated in shipped code, not merely in prose:
 ### Verification (claims not yet bound by a test that can fail)
 
 V1, V3, and V5 were closed in the round-2 pass below; their binding tests are
-recorded there. V2 (residual edge branches) was closed on 2026-12-26 — see "V2 closure" below. The remaining open item is V4.
+recorded there. V2, V4, and D1 were closed on 2026-12-26 — see "V2 closure" and "V4/D1 closure" below. No verification item remains open.
 
 | # | What is unbound | Where | Done looks like | Command |
 |---|---|---|---|---|
-| V4 | **The AA-vs-KK oracle is measurably blind to hand-category ranking swaps.** Measured, not assumed: `best_hand` selecting the worst five-card subset moves it to 72.6% (red), but 6 of 7 category-ranking swaps moved it by <0.1 point and passed inside the ±2.0 tolerance. Those swaps are caught only by the separate ranking oracle. Carried forward from `../output/verify/casino_royale_2006.unresolved.json` item 2. | `tests/test_poker_engine.py:268-290` (oracle), `:228` / `:243` (the ranking/kicker oracles that cover the gap) | One oracle covers both — either exact preflop enumeration (C(48,5) per matchup) replacing the sampled measurement, or a published matchup chosen so that category order decides the result. Demonstrated by re-running the 7 ranking-swap injections against the equity oracle alone and getting 7/7 red. | `uv run pytest tests/test_poker_engine.py -k published -v`, then re-inject each swap in `poker_engine.py` and confirm this test alone fails |
-
 ### V2 closure (2026-12-26)
 
 **V2 closed.** `uv run pytest tests/ --cov=src --cov-report=term-missing -q`
@@ -70,9 +68,11 @@ missed) and all previously named lines have left the Missing column:
 
 ### Documentation
 
-| # | What is wrong | Where | Done looks like | Command |
-|---|---|---|---|---|
-| D1 | **The no-mock table still presents the AA-vs-KK equity check as the poker oracle, full stop.** It names neither the measured blind spot (category-ranking swaps move it <0.1 point) nor the two oracles that actually cover ranking and kicker precedence. The split scope is stated on the tests themselves and in `docs/_generated/COUNTS.md`, but a reader of the doctrine doc gets an overstated claim — the same class of defect the audit opened as SEVERE against this exact row. | `docs/testing_philosophy.md:17` | The row names all three oracles and states the equity oracle's measured sensitivity boundary, matching the docstrings at `tests/test_poker_engine.py:14-22` and `:277-282`. | `grep -n "category_ranking\|kicker" docs/testing_philosophy.md` returns the row |
+**None open.** D1 is closed (2026-12-26): `docs/testing_philosophy.md:17`
+now names the unified published showdown oracle (AA-vs-KK equity + seven
+published completed-board matchups), states the equity measurement's measured
+sensitivity boundary, and names the ranking/kicker oracles; see "V4/D1 closure"
+below.
 
 ### Extension (genuine future work, suite-level)
 
@@ -90,21 +90,21 @@ can be verified rather than assumed.
 
 Accepted and deliberate. Recorded here so they are not re-litigated as defects.
 
-- **The AA-vs-KK equity oracle's ±2.0-point tolerance is a judgement call, not
+- **The AA-vs-KK equity check's ±2.0-point tolerance is a judgement call, not
   a derived requirement.** It is justified by measurement — s.e. ≈ 0.46 points
   at 200 runouts × 36 suit combinations, so the tolerance is ≈4 s.e. — and the
   test is deterministic under the fixed seed, so it cannot flake. The honest
-  scope: *if the sampling budget in
-  `tests/test_poker_engine.py:268-290` is ever changed, the tolerance must be
-  re-derived from the new standard error.* Nothing in the suite enforces that
-  today. (From `../output/verify/casino_royale_2006.unresolved.json` item 3.)
-- **The equity oracle covers the equity pipeline, not hand-category ranking.**
-  This is the audit-forced softening of the original doc claim. Ranking and
-  kicker precedence are covered instead by
-  `test_category_ranking_matches_the_published_order` and
-  `test_within_category_tiebreaks_follow_the_published_kicker_order` (red on
-  7/7 injected evaluator defects). Unifying them into one oracle is V4 above;
-  the *split* itself is accepted and sound.
+  scope: *if the sampling budget in `_assert_aa_vs_kk_equity` is ever changed,
+  the tolerance must be re-derived from the new standard error.*
+- **The AA-vs-KK equity measurement covers the equity pipeline; the showdown
+  rules are covered by the same oracle's published matchups.** The unified
+  `test_published_showdown_oracle` runs both the sampled AA-vs-KK equity check
+  and seven published completed-board matchups (category order and kickers)
+  through `monte_carlo_equity`. Reinjecting any of the seven evaluator defects
+  turns it red 7/7 (`test_published_showdown_oracle_turns_red_under_each_ranking_defect`),
+  and `test_category_ranking_matches_the_published_order` /
+  `test_within_category_tiebreaks_follow_the_published_kicker_order` pin the
+  rules directly on `evaluate_5`.
 - **The domain cores are engineering exemplars, not licensed systems.** The
   per-module non-claims (ICM's proportional-finish assumption, the untuned
   laundering thresholds, declared-not-fitted Dirichlet priors, the un-calibrated
@@ -220,3 +220,29 @@ SHA-pinned `actions/checkout` and `astral-sh/setup-uv`, `uv sync --locked --extr
 token regeneration run twice with identical output digests. Repo-level GitHub
 Actions is currently disabled for this repository, so the workflow is validated
 locally and by review of the steps; enable Actions to have it enforced hosted.
+
+## V4/D1 closure (2026-12-26)
+
+**V4 closed.** `tests/test_poker_engine.py::test_published_showdown_oracle` is
+now the single external published oracle: it keeps the measured AA-vs-KK
+preflop equity check and adds seven published completed-board showdown matchups
+(`PUBLISHED_SHOWDOWN_MATCHUPS`) run through the same `monte_carlo_equity`
+showdown path — full house beats flush, quads beat a full house, a straight
+beats trips, one-pair kicker, two-pair kicker, flush top card, and the wheel
+straight beats a pair. The negative control
+`test_published_showdown_oracle_turns_red_under_each_ranking_defect` injects
+each of the seven evaluator defects (full house below flush, quads as trips,
+trips above straight, one-pair kicker dropped, two-pair kicker dropped,
+ascending flush tiebreak, wheel undetected) via `monkeypatch` and asserts the
+published showdown oracle fails for all 7/7. The equity measurement alone had
+moved <0.1 point for 6 of 7 category swaps, which is why the matchups were
+added rather than relying on the equity check alone.
+
+**D1 closed.** `docs/testing_philosophy.md:17` now names the unified oracle and
+all three layers (equity, seven showdown matchups, direct ranking/kicker
+tests), states the equity measurement's measured boundary, and links the
+negative control. `data/claim_ledger.yaml` and `docs/_generated/COUNTS.md`
+reference the new oracle name and measurements; the TODO reference to the old
+`test_preflop_aa_vs_kk_matches_published_equity` name is updated.
+
+Gate results are recorded in the PR that closed these items (see git history).

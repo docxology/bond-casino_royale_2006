@@ -4,22 +4,28 @@ Zero mocks: exact hand-evaluation vectors, exact turn/river equity, seeded
 Monte-Carlo, pure pot-odds arithmetic, and opponent-model updates over real
 action sequences.
 
-Two checks here are *external* oracles rather than self-consistency checks, and
-they cover different failure modes - measured, not assumed:
+The published showdown oracle (:func:`test_published_showdown_oracle`) is the
+single external oracle for poker correctness, and it covers three layers in one
+test - measured, not assumed:
 
-* :func:`test_category_ranking_matches_the_published_order` pins the nine hand
-  categories, and the within-category kicker order, against the published
-  hold'em hand ranking. This is the sensitive one: swapping any two category
-  codes, or dropping a kicker from a tiebreak tuple, turns it red.
-* :func:`test_preflop_aa_vs_kk_matches_published_equity` measures heads-up
-  preflop AA-vs-KK equity against the published figure (AA wins 81.71%, ties
-  0.46% -> 81.94% equity). This one covers the *equity pipeline* - sampling,
-  runout construction, showdown comparison. Its measured sensitivity is
-  limited and is stated on the test itself: a defect big enough to break
-  showdown comparison moves it far outside tolerance (``best_hand`` taking the
-  worst subset instead of the best measures 72.6%), but because both players
-  see the same board, several category-ranking swaps move it by under a tenth
-  of a point. Those are the ranking test's job, not this one's.
+* the *equity pipeline* (sampling, runout construction, showdown comparison):
+  heads-up preflop AA-vs-KK equity against the published figure (AA wins
+  81.71%, ties 0.46% -> 81.94% equity), averaged over all 36 suit combinations;
+* the *showdown rules*: seven published completed-board matchups run through the
+  same ``monte_carlo_equity`` showdown path, each chosen so a hand-category
+  order or kicker rule decides the winner (full house vs flush, quads vs full
+  house, straight vs trips, one-pair kicker, two-pair kicker, flush top card,
+  wheel straight vs pair);
+* the sensitivity boundary: the AA-vs-KK measurement alone is blind to
+  category-ranking swaps (both players see the same board, so 6 of 7 injected
+  evaluator defects moved it <0.1 point), so the seven showdown matchups close
+  that gap. Reinjecting any of the seven evaluator defects turns
+  :func:`test_published_showdown_oracle` red 7/7, pinned by the negative
+  control :func:`test_published_showdown_oracle_turns_red_under_each_ranking_defect`.
+
+:func:`test_category_ranking_matches_the_published_order` and
+:func:`test_within_category_tiebreaks_follow_the_published_kicker_order` remain
+the direct ranking and kicker unit oracles on ``evaluate_5``.
 """
 
 from __future__ import annotations
@@ -232,7 +238,8 @@ def test_category_ranking_matches_the_published_order():
     increasing in published order. Swap any two category codes in
     ``evaluate_5`` - full house below flush, quads scored as trips, a straight
     scored as a flush - and this goes red immediately. (The AA-vs-KK equity
-    oracle does *not* catch those; see the module docstring.)
+    measurement alone is blind to most of those; the published showdown
+    matchups in :func:`test_published_showdown_oracle` catch them too.)
     """
     values = [pe.evaluate_5(pe.parse_cards(cards)) for cards, _ in PUBLISHED_HAND_RANKING]
     assert [pe.category_name(v[0]) for v in values] == [name for _, name in PUBLISHED_HAND_RANKING]
@@ -265,23 +272,48 @@ def test_within_category_tiebreaks_follow_the_published_kicker_order():
         assert hi > lo, f"{better} should beat {worse} (got {hi} vs {lo})"
 
 
-def test_preflop_aa_vs_kk_matches_published_equity():
-    """External oracle: measured AA-vs-KK preflop equity vs. the published value.
+#: Published completed-board showdown matchups: ``(label, board, hero, villain)``.
+#: Each is decided by a published hand-ranking or kicker rule (full house beats
+#: flush, quads beat a full house, a straight beats trips, the higher kicker
+#: wins, the wheel A-2-3-4-5 is a straight). Every board is complete, so one
+#: ``monte_carlo_equity`` call on it is a deterministic showdown through
+#: ``best_hand`` - the same showdown path the AA-vs-KK equity oracle exercises.
+PUBLISHED_SHOWDOWN_MATCHUPS: tuple[
+    tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], ...
+] = (
+    ("full house beats flush", ("Kh", "Kd", "7h", "2h", "Qc"), ("Ks", "7c"), ("Ah", "9h")),
+    ("quads beat a full house", ("9s", "9d", "9c", "2h", "5d"), ("9h", "4c"), ("2s", "2d")),
+    ("straight beats trips", ("3c", "4d", "5s", "Kh", "9c"), ("6h", "7h"), ("Kd", "Ks")),
+    ("one-pair kicker decides", ("7s", "7d", "Kc", "4h", "2s"), ("Ad", "Qc"), ("Ac", "Jc")),
+    ("two-pair kicker decides", ("9s", "9d", "4c", "4h", "2s"), ("Ad", "Kc"), ("Qc", "3c")),
+    ("flush top card decides", ("2h", "4h", "6h", "Kc", "Qd"), ("Ah", "5h"), ("Kh", "Qh")),
+    ("wheel straight beats a pair", ("3c", "4d", "5s", "Kh", "9c"), ("Ah", "2d"), ("8d", "8s")),
+)
+
+#: The seven injected evaluator defects the unified published oracle must catch
+#: (V4): category-order swaps, dropped kickers, an ascending flush tiebreak, and
+#: an undetected wheel.
+RANKING_DEFECT_IDS: tuple[str, ...] = (
+    "full_house_below_flush",
+    "quads_as_trips",
+    "trips_above_straight",
+    "one_pair_kicker_dropped",
+    "two_pair_kicker_dropped",
+    "ascending_flush_tiebreak",
+    "wheel_undetected",
+)
+
+
+def _assert_aa_vs_kk_equity() -> None:
+    """Measure AA-vs-KK preflop equity against the published 81.94%.
 
     Averaged over all 6x6 suit combinations (suit overlap moves a single
     matchup by more than a point, so a single combination is not the published
     number). Seeded, hence deterministic; 200 runouts per matchup gives a
     standard error near 0.46 points, and the +/-2.0 tolerance is ~4 s.e., wide
-    enough never to flake.
-
-    Scope, measured rather than asserted: this covers the equity pipeline
-    end to end - sampling, runout construction, showdown comparison. Making
-    ``best_hand`` select the worst five-card subset instead of the best drops
-    the measurement to 72.6% and turns this red. It is *not* sensitive to
-    category-ranking swaps (both players see the same board, so most of the
-    error cancels): demoting a full house below a flush moved it by 0.03
-    points. Those defects are caught by
-    :func:`test_category_ranking_matches_the_published_order`.
+    enough never to flake. This covers the equity pipeline end to end:
+    making ``best_hand`` select the worst five-card subset instead of the best
+    drops the measurement to 72.6% and fails here.
     """
     aces = [pe.parse_card("A" + s) for s in pe.SUIT_CHARS]
     kings = [pe.parse_card("K" + s) for s in pe.SUIT_CHARS]
@@ -299,6 +331,113 @@ def test_preflop_aa_vs_kk_matches_published_equity():
         f"measured AA-vs-KK preflop equity {measured_pct:.2f}% is not the "
         f"published {PUBLISHED_AA_VS_KK_EQUITY_PCT}%"
     )
+
+
+def _assert_published_showdown_matchups() -> None:
+    """Each completed-board matchup's published rule winner must win the showdown.
+
+    Runs every matchup through ``monte_carlo_equity`` with a complete five-card
+    board (one deterministic showdown), so a failure here is a failure of the
+    real ``best_hand`` / showdown path, not of a private helper.
+    """
+    failures: list[str] = []
+    for label, board, hero, villain in PUBLISHED_SHOWDOWN_MATCHUPS:
+        parsed_board = pe.parse_cards(board)
+        parsed_hero = pe.parse_cards(hero)
+        parsed_villain = pe.parse_cards(villain)
+        assert len(parsed_board) == 5, label
+        assert not (set(parsed_hero) & set(parsed_villain)), label
+        assert not ((set(parsed_hero) | set(parsed_villain)) & set(parsed_board)), label
+        (hero_win, hero_tie), (villain_win, villain_tie) = pe.monte_carlo_equity(
+            (parsed_hero, parsed_villain), parsed_board, 1, random.Random(1)
+        )
+        if hero_win != 1.0 or hero_tie != 0.0 or villain_win != 0.0 or villain_tie != 0.0:
+            failures.append(label)
+    assert failures == [], f"published showdown rules violated: {failures}"
+
+
+def test_published_showdown_oracle():
+    """External oracle: AA-vs-KK equity plus seven published showdown matchups.
+
+    One oracle covering both the equity pipeline and the showdown rule set. The
+    AA-vs-KK measurement alone is blind to category-ranking swaps (6 of 7
+    injected evaluator defects moved it <0.1 point and passed inside its
+    tolerance); the seven completed-board matchups run through the same
+    ``monte_carlo_equity`` showdown path and are each decided by one published
+    rule, so this test alone fails under every one of the seven injected
+    evaluator defects (see the negative control below).
+    """
+    _assert_aa_vs_kk_equity()
+    _assert_published_showdown_matchups()
+
+
+def _defective_evaluate_5(defect: str):
+    """Return a copy of ``evaluate_5`` carrying one injected ranking defect."""
+
+    def evaluate_5(cards):
+        ranks = [pe.card_rank(c) for c in cards]
+        uniq = sorted(set(ranks), reverse=True)
+        flush = len({pe.card_suit(c) for c in cards}) == 1
+        straight_high: int | None = None
+        if len(uniq) == 5:
+            if uniq[0] - uniq[4] == 4:
+                straight_high = uniq[0]
+            elif uniq == [14, 5, 4, 3, 2] and defect != "wheel_undetected":
+                straight_high = 5
+        if straight_high is not None and flush:
+            return (8, (straight_high,))
+        if flush:
+            if defect == "full_house_below_flush":
+                return (6, tuple(uniq))
+            if defect == "ascending_flush_tiebreak":
+                return (5, tuple(reversed(uniq)))
+            return (5, tuple(uniq))
+        counts: dict[int, int] = {}
+        for r in ranks:
+            counts[r] = counts.get(r, 0) + 1
+        groups = sorted(((cnt, r) for r, cnt in counts.items()), reverse=True)
+        if straight_high is not None:
+            return (3 if defect == "trips_above_straight" else 4, (straight_high,))
+        cnt0, rank0 = groups[0]
+        cnt1, rank1 = groups[1]
+        if cnt0 == 4:
+            return (3, (rank0, rank1)) if defect == "quads_as_trips" else (7, (rank0, rank1))
+        if cnt0 == 3 and cnt1 == 2:
+            house = (
+                (5, (rank0, rank1)) if defect == "full_house_below_flush" else (6, (rank0, rank1))
+            )
+            return house
+        if cnt0 == 3:
+            kickers = tuple(r for r in uniq if r != rank0)
+            return (4 if defect == "trips_above_straight" else 3, (rank0, *kickers))
+        if cnt0 == 2 and groups[1][0] == 2:
+            if defect == "two_pair_kicker_dropped":
+                return (2, (rank0, rank1))
+            return (2, (rank0, rank1, groups[2][1]))
+        if cnt0 == 2:
+            kickers = tuple(r for r in uniq if r != rank0)
+            return (1, (rank0,)) if defect == "one_pair_kicker_dropped" else (1, (rank0, *kickers))
+        return (0, tuple(uniq))
+
+    return evaluate_5
+
+
+def test_published_showdown_oracle_turns_red_under_each_ranking_defect(monkeypatch):
+    """Negative control for V4: each of the seven injected defects fails the oracle.
+
+    Replaces ``pe.evaluate_5`` with a copy carrying one defect at a time, then
+    runs the whole ``test_published_showdown_oracle`` through the real
+    ``best_hand`` / ``monte_carlo_equity`` showdown path. All seven defects
+    must make that oracle test fail - including the ones measured to slip past
+    its AA-vs-KK equity check alone.
+    """
+    assert len(RANKING_DEFECT_IDS) == len(set(RANKING_DEFECT_IDS)) == 7
+    assert len(PUBLISHED_SHOWDOWN_MATCHUPS) == 7
+    for defect in RANKING_DEFECT_IDS:
+        monkeypatch.setattr(pe, "evaluate_5", _defective_evaluate_5(defect))
+        with pytest.raises(AssertionError, match="published showdown rules violated"):
+            test_published_showdown_oracle()
+        monkeypatch.undo()
 
 
 # --------------------------------------------------------- equity vs range ----
