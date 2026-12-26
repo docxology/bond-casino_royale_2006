@@ -6,6 +6,10 @@ All notable changes to `compliance-bond-casino_royale_2006` are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced the generic placeholder CI workflow with the documented quality gate: SHA-pinned `actions/checkout` and `astral-sh/setup-uv`, locked `uv sync`, ruff check/format, mypy, pytest with the `>=90%` coverage floor, vendored `bond-api` provenance check, and a twice-run manuscript token regeneration determinism check. Updated `docs/guides/testing.md` and `docs/verification.md` to the same commands.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
