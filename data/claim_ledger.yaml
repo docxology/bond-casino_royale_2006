@@ -14,10 +14,10 @@ claims:
   - claim_id: poker_aa_vs_kk_preflop
     kind: external_oracle
     value: "81.94% heads-up preflop AA equity vs KK (81.71% wins + half of 0.46% ties), published all-in equity tables"
-    source: "tests/test_poker_engine.py::test_preflop_aa_vs_kk_matches_published_equity (seeded monte_carlo_equity over all 36 suit combinations, tolerance +/-2.0 points)"
+    source: "tests/test_poker_engine.py::test_published_showdown_oracle (seeded monte_carlo_equity over all 36 suit combinations, tolerance +/-2.0 points, plus seven published completed-board showdown matchups through the same path)"
     source_tier: published_reference
     freshness: static
-    note: "the one value in this package not computed by it; the hand evaluator is checked against it"
+    note: "the one value in this package not computed by it; the hand evaluator and ranking rules are checked against it and the published showdown matchups"
 
   - claim_id: structuring_band
     kind: typology_definition

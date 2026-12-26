@@ -8,7 +8,7 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 
 ## Test suite
 
-- **237 tests passed**, 0 skipped, 0 failed (2026-12-26, Python 3.15.2).
+- **238 tests passed**, 0 skipped, 0 failed (2026-12-26, Python 3.15.2).
 - Zero mocks: no `unittest.mock` / `MagicMock` / `@patch` / `create_autospec`
   in `tests/` or `src/`.
 - Deterministic: fixed seeds, seeded RNG, fully enumerated CFR / ICM / Bayesian
@@ -40,13 +40,20 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 Every gate repaired in the verifier-remediation pass was proven capable of
 failing by breaking the thing it guards:
 
-- Published hand-ranking oracle: red under 7/7 injected evaluator defects
-  (full house below flush, quads as trips, trips above straight, one-pair
-  kicker dropped, two-pair kicker dropped, ascending flush tiebreak, wheel
-  straight undetected).
-- AA-vs-KK equity oracle: red under `best_hand` selecting the worst subset
-  (measured 72.6% vs published 81.94%). Not sensitive to category swaps — see
-  the note on the test and in `TODO.md`.
+- Published showdown oracle (`test_published_showdown_oracle`): red 7/7 under
+  injected evaluator defects (full house below flush, quads as trips, trips
+  above straight, one-pair kicker dropped, two-pair kicker dropped, ascending
+  flush tiebreak, wheel straight undetected) through its seven published
+  completed-board matchups, pinned by the negative control
+  `test_published_showdown_oracle_turns_red_under_each_ranking_defect`. It is
+  also red under `best_hand` selecting the worst subset (measured 72.6% vs
+  published 81.94%) through its AA-vs-KK equity part. The equity measurement
+  alone moved <0.1 point for 6 of 7 category swaps; the showdown matchups make
+  the single oracle catch all seven.
+- Published hand-ranking and kicker unit oracles
+  (`test_category_ranking_matches_the_published_order`,
+  `test_within_category_tiebreaks_follow_the_published_kicker_order`): red
+  under the same injected evaluator defects.
 - `NET_FLAGGED` named verdict: red when `scenarios.named_verdict` is degraded
   to `bool(flagged)`.
 - Derived opponent range: red when `poker_snapshot` hard-codes the tight range
