@@ -37,12 +37,36 @@ this commit and each is remediated in shipped code, not merely in prose:
 ### Verification (claims not yet bound by a test that can fail)
 
 V1, V3, and V5 were closed in the round-2 pass below; their binding tests are
-recorded there. The remaining open items are V2 (residual edge branches) and V4.
+recorded there. V2 (residual edge branches) was closed on 2026-12-26 — see "V2 closure" below. The remaining open item is V4.
 
 | # | What is unbound | Where | Done looks like | Command |
 |---|---|---|---|---|
-| V2 | **Residual uncovered error/edge branches.** These are real guard clauses and early returns, not dead code; the 90% gate passes over them. Current misses: `icm.py`: 51, 81, 123→128, 136, 210. `poker_engine.py`: 245, 285, 324, 350→346, 366, 374, 380, 393, 424. `laundering_detect.py`: 78, 153, 209, 211. `laundering_network.py`: 162, 182, 220→233. `urban_routes.py`: 309, 316, 318. `opponent_bayes.py`: 103 (uniform prior fallback, provably unreachable). `poker_cfr.py`: 70. `manuscript_variables.py`: 303. | as listed | Inputs added that reach the remaining branches so the named lines leave the Missing column. | `uv run pytest tests/ --cov=src --cov-report=term-missing -q` |
 | V4 | **The AA-vs-KK oracle is measurably blind to hand-category ranking swaps.** Measured, not assumed: `best_hand` selecting the worst five-card subset moves it to 72.6% (red), but 6 of 7 category-ranking swaps moved it by <0.1 point and passed inside the ±2.0 tolerance. Those swaps are caught only by the separate ranking oracle. Carried forward from `../output/verify/casino_royale_2006.unresolved.json` item 2. | `tests/test_poker_engine.py:268-290` (oracle), `:228` / `:243` (the ranking/kicker oracles that cover the gap) | One oracle covers both — either exact preflop enumeration (C(48,5) per matchup) replacing the sampled measurement, or a published matchup chosen so that category order decides the result. Demonstrated by re-running the 7 ranking-swap injections against the equity oracle alone and getting 7/7 red. | `uv run pytest tests/test_poker_engine.py -k published -v`, then re-inject each swap in `poker_engine.py` and confirm this test alone fails |
+
+### V2 closure (2026-12-26)
+
+**V2 closed.** `uv run pytest tests/ --cov=src --cov-report=term-missing -q`
+now reports **100.00%** line+branch coverage (1495 stmts / 518 branches, 0
+missed) and all previously named lines have left the Missing column:
+
+- `icm.py`: 51, 81, 123→128, 136, 210 — empty-prizes validation, prize-slice
+  exhaustion, zero-stack tail in `monte_carlo_icm`, negative `pot_after_call`.
+- `poker_engine.py`: 245, 285, 324, 350→346, 366, 374, 380, 393, 424 — duplicate
+  cards, oversized board, one-runout clamp, undrawable pair/rank/suit/offsuit
+  classes, invalid `ev_of_call` price.
+- `laundering_detect.py`: 78 (`total_in` now uses `_iter_incoming`), 153
+  (defensive skip of a neighbour absent from the player set), 209, 211
+  (non-transfer and below-threshold return legs in `round_trips`).
+- `laundering_network.py`: 162 (empty `page_rank`), 182 (zero-mass vector
+  skip at `damping=1.0`), 220→233 (label propagation exhausting its iterations
+  before convergence).
+- `urban_routes.py`: 309 (depth cap), 316 (cycle edge skipped), 318
+  (infeasible edge skipped).
+- `poker_cfr.py`: 70 (`_InfoSet.average_strategy` before any accumulation).
+- `manuscript_variables.py`: 303 (`_find_tokens` on an unclosed placeholder).
+- `opponent_bayes.py`: 103 — verified unreachable (`exp(0) == 1.0` makes the
+  normaliser `total >= 1.0`); the dead uniform fallback was removed and a long
+  history test pins a normalised posterior.
 
 ### Documentation
 

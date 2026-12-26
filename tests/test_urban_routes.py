@@ -190,3 +190,19 @@ def test_path_cost_reprices_a_route_under_another_objective():
 def test_path_cost_of_empty_path_is_zero():
     graph = ur.build_city_quarter(3, grid=3)
     assert graph.path_cost(()) == 0.0
+
+
+def test_brute_force_path_depth_cap_and_infeasible_cycle_edges():
+    g = _small_graph()
+    g.add_edge(ur.UrbanEdge("a", "b", 1.0, 0.0, 0.0))
+    g.add_edge(ur.UrbanEdge("b", "a", 1.0, 0.0, 0.0))  # cycle back to a visited node
+    g.add_edge(ur.UrbanEdge("b", "d", 1.0, 0.0, 0.0))
+    prof = ur.ParkourProfile()
+    # max_depth=1 blocks the two-edge route a -> b -> d at the depth cap.
+    assert ur.brute_force_path(g, "a", "d", prof, max_depth=1) is None
+    # With room for both edges, the cycle edge b->a is skipped and the route wins.
+    found = ur.brute_force_path(g, "a", "d", prof, max_depth=2)
+    assert found is not None and found[0] == ("a", "b", "d")
+    # An edge above the profile's difficulty cap is skipped, leaving c unreachable.
+    g.add_edge(ur.UrbanEdge("b", "c", 1.0, 99.0, 0.0, move="run"))
+    assert ur.brute_force_path(g, "a", "c", prof) is None

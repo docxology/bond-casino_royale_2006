@@ -156,3 +156,32 @@ def test_as_dict_reports_nothing_flagged_when_nobody_qualifies():
     assert d["any_flagged"] is False
     assert d["top_risk_player"] == ""
     assert d["top_risk_score"] == 0.0
+
+
+def test_page_rank_empty_and_zero_vector_skip_with_damping_one():
+    assert ln.page_rank(()) == {}
+    # Every player has outgoing flow, so there is no uniform teleport row. With
+    # damping=1.0 (no teleport term) the two players with no incoming flow
+    # (c and d) drop to zero mass after the first iteration: the next iteration
+    # skips them via ``if vector[i] == 0.0: continue`` while a and b keep the
+    # distribution normalised.
+    txns = (
+        ChipTransaction("a", "b", 10.0, 0, "transfer"),
+        ChipTransaction("b", "a", 10.0, 1, "transfer"),
+        ChipTransaction("c", "a", 10.0, 2, "transfer"),
+        ChipTransaction("d", "a", 10.0, 3, "transfer"),
+    )
+    scores = ln.page_rank(txns, ("a", "b", "c", "d"), damping=1.0, iterations=2)
+    assert scores["a"] == pytest.approx(0.25)
+    assert scores["b"] == pytest.approx(0.75)
+    assert scores["c"] == pytest.approx(0.0)
+    assert scores["d"] == pytest.approx(0.0)
+    assert sum(scores.values()) == pytest.approx(1.0)
+
+
+def test_label_propagation_exits_when_iterations_exhaust_before_convergence():
+    txns = (ChipTransaction("a", "b", 10.0, 0, "transfer"),)
+    communities, labels = ln.label_propagation(txns, iterations=1)
+    # One pass merges b into a's label and the loop ends without a break.
+    assert labels == {"a": 0, "b": 0}
+    assert communities == (("a", "b"),)

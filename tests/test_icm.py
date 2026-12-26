@@ -143,3 +143,28 @@ def test_bubble_factor_returns_inf_when_doubling_cannot_grow_equity():
     ``cannot-be-profitable`` edge, not a crash.
     """
     assert icm.bubble_factor((1000, 1), (50.0, 50.0), 0) == float("inf")
+
+
+def test_exact_icm_validation_rejects_empty_prizes():
+    with pytest.raises(ValueError):
+        icm.exact_icm_equity((10, 5), (), 0)
+
+
+def test_exact_icm_zero_equity_once_the_prize_slice_is_exhausted():
+    # Three players but one prize: any elimination sends the recursion into
+    # an empty prize slice, where the remaining field is worth zero.
+    assert icm.exact_icm_equity((10, 20, 30), (100.0,), 0) == pytest.approx(100.0 * 10 / 60)
+
+
+def test_monte_carlo_icm_zero_stack_tail_covers_loop_exhaustion_and_last_prize():
+    # stacks (0, 0, 10): the positive stack is always eliminated first. The
+    # zero-stack pair then has total_chips == 0, so the chip-draw loop falls
+    # through without a break, and player 0 is the last survivor that collects
+    # the final remaining prize after the while loop.
+    result = icm.monte_carlo_icm((0, 0, 10), (100.0, 50.0, 25.0), 0, 5, random.Random(1))
+    assert result == pytest.approx(25.0)
+
+
+def test_icm_call_ev_rejects_negative_pot_after_call():
+    with pytest.raises(ValueError):
+        icm.icm_call_ev((100, 100), (100.0, 50.0), 0, 10, 0.5, -1)

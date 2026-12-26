@@ -54,3 +54,12 @@ def test_cfr_solve_validation():
         pc.cfr_solve(1, 10)
     with pytest.raises(ValueError):
         pc.cfr_solve(8, 0)
+
+
+def test_infoset_average_strategy_is_uniform_before_any_reach():
+    info = pc._InfoSet(2)
+    assert info.average_strategy() == pytest.approx((0.5, 0.5))
+    info.accumulate(0.0)
+    assert info.average_strategy() == pytest.approx((0.5, 0.5))
+    info.update_strategy()
+    assert info.strategy == pytest.approx([0.5, 0.5])

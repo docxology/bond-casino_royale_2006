@@ -260,3 +260,10 @@ def test_resolve_manuscript_tree(tmp_path):
     resolved = (out_dir / "00_abstract.md").read_text(encoding="utf-8")
     assert "41.17%" in resolved
     assert "unknown {{NOPE}}." in resolved  # unknown left in place
+
+
+def test_find_tokens_breaks_on_an_unclosed_placeholder():
+    # An opening "{{" with no closing "}}" stops the scan; nothing is found
+    # and no exception is raised.
+    assert mv._find_tokens("prefix {{UNCLOSED and plain text") == []
+    assert mv._find_tokens("{{A}} then {{B}} then {{STUCK") == ["A", "B"]

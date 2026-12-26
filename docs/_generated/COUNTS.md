@@ -8,7 +8,7 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 
 ## Test suite
 
-- **218 tests passed**, 0 skipped, 0 failed (2026-12-24, Python 3.15.2).
+- **237 tests passed**, 0 skipped, 0 failed (2026-12-26, Python 3.15.2).
 - Zero mocks: no `unittest.mock` / `MagicMock` / `@patch` / `create_autospec`
   in `tests/` or `src/`.
 - Deterministic: fixed seeds, seeded RNG, fully enumerated CFR / ICM / Bayesian
@@ -18,12 +18,12 @@ uv run pytest tests/ --cov=src --cov-fail-under=90 -q 2>&1 | tail -20
 
 ## Coverage on `src/`
 
-- **97.52%** line + branch (gate: `--cov-fail-under=90`), `branch = true`.
-- At 100%: `mission.py`, `scenarios.py`, `gadgets.py`, `poison_detect.py`,
-  `figures/plotting.py`.
-- Lowest module: `icm.py` at 94.27%. The residual misses across `icm.py` and
-  `poker_engine.py` are real error and edge branches — tracked in `TODO.md`,
-  not dead code.
+- **100.00%** line + branch (gate: `--cov-fail-under=90`), `branch = true`
+  (1495 statements / 518 branches, 0 missed).
+- At 100%: every module under `src/casino_royale_2006/`.
+- Residual branches: none. The V2 misses were closed with real inputs in the
+  2026-12-26 pass; the one provably unreachable branch
+  (`opponent_bayes.py` uniform fallback) was removed.
 
 ## Static gates
 
