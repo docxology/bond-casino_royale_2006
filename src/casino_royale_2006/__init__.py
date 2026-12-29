@@ -31,7 +31,7 @@ engine computations.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2026.12.29"
 VERSION = __version__
 
 #: The BOND film slug this package answers to (also the package name and the

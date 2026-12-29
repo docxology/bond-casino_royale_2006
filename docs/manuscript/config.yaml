@@ -4,7 +4,7 @@ subtitle: Poker game theory and CFR, tournament ICM, Bayesian opponent inference
   poison triage
 film: casino_royale_2006
 codename: LE CHIFFRE
-version: 0.1.0
+version: 2026.12.29
 keywords:
 - Texas hold'em
 - pot odds
@@ -35,7 +35,7 @@ publication:
   repository_url: https://github.com/docxology/bond-casino_royale_2006
 paper:
   title: 'Casino Royale: LE CHIFFRE — Special-Agent Mission Software'
-  version: 0.1.0
+  version: 2026.12.29
 files:
 - 00_abstract.md
 - 01_introduction.md

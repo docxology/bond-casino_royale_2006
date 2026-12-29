@@ -20,7 +20,7 @@ uv run python scripts/z_generate_manuscript_variables.py
 | Vendored dependency | `uv run python scripts/vendor.py --check` |
 | Manuscript sources | `python .github/scripts/check_manuscript.py` (manuscript-validation workflow) |
 | Manuscript tokens and determinism | `uv run python scripts/z_generate_manuscript_variables.py` twice; CI compares the output digests |
-| Versioning | version `0.1.0` is consistent across metadata files |
+| Versioning | version `2026.12.29` is consistent across metadata files |
 
 ## Expected results
 

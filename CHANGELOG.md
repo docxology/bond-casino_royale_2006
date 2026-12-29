@@ -2,7 +2,7 @@
 
 All notable changes to `compliance-bond-casino_royale_2006` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
@@ -21,6 +21,13 @@ All notable changes to `compliance-bond-casino_royale_2006` are documented here.
 ### Changed
 
 - Replaced the generic placeholder CI workflow with the documented quality gate: SHA-pinned `actions/checkout` and `astral-sh/setup-uv`, locked `uv sync`, ruff check/format, mypy, pytest with the `>=90%` coverage floor, vendored `bond-api` provenance check, and a twice-run manuscript token regeneration determinism check. Updated `docs/guides/testing.md` and `docs/verification.md` to the same commands.
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions for development. Keep the package, mission provenance,
+  citation metadata and manuscript configuration on the same version.
 
 ## [0.1.0] - 2026-12-26
 
