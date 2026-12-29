@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import re
+import shutil
+import subprocess
+import sys
 import time
+from pathlib import Path
 
 import pytest
 import yaml
@@ -244,6 +249,58 @@ def test_poker_range_tokens_are_derived_from_the_real_range_table():
     assert variables["POKER_RAISE_MARGIN_PCT"] == mv._fmt(
         round(100.0 * pe.recommended_raise_margin(archetype), 2)
     )
+
+
+def test_poker_results_and_figure_links_resolve_outside_the_default_tree(tmp_path: Path) -> None:
+    source = mv.project_root() / "docs" / "manuscript"
+    abstract = (source / "00_abstract.md").read_text(encoding="utf-8")
+    results = (source / "03_results.md").read_text(encoding="utf-8")
+    for token in ("POKER_EQUITY_PCT", "POKER_MARGIN_PCT", "POKER_ACTION"):
+        assert token in mv._find_tokens(abstract)
+        assert token in mv._find_tokens(results)
+    assert {"ICM_CALL_EV", "ICM_DECISION"} <= set(mv._find_tokens(results))
+
+    files = {"poker_decision.png", "digitalis_curve.png", "cfr_convergence.png", "icm_bubble.png"}
+    images = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+    assert set(images.findall(results)) == {f"../../output/figures/{name}" for name in files}
+    variables = mv.generate_variables()
+    target_dir = tmp_path / "nested" / "paper"
+    out, _, unresolved = mv.resolve_manuscript_tree(variables, source, target_dir)
+    assert not unresolved
+    rendered = (out / "03_results.md").read_text(encoding="utf-8")
+    assert f"**{variables['POKER_EQUITY_PCT']}%**" in rendered
+    assert f"**{variables['ICM_CALL_EV']}**" in rendered
+    assert {(out / target).resolve() for target in images.findall(rendered)} == {
+        mv.project_root() / "output" / "figures" / name for name in files
+    }
+
+
+def test_standalone_manuscript_check_rejects_undeclared_tokens(tmp_path: Path) -> None:
+    root = mv.project_root()
+    source = Path("docs/manuscript")
+    (tmp_path / source).mkdir(parents=True)
+    for name in ("config.yaml", "references.bib", *mv.load_mission_config()["files"]):
+        shutil.copyfile(root / source / name, tmp_path / source / name)
+    declarations = Path("src/casino_royale_2006/manuscript_variables.py")
+    (tmp_path / declarations).parent.mkdir(parents=True)
+    shutil.copyfile(root / declarations, tmp_path / declarations)
+    command = [
+        sys.executable,
+        "-I",
+        "-S",
+        str(root / ".github/scripts/check_manuscript.py"),
+        "--root",
+        str(tmp_path),
+    ]
+    valid = subprocess.run(command, capture_output=True, text=True, check=False, timeout=15)
+    assert valid.returncode == 0, valid.stdout + valid.stderr
+
+    results = tmp_path / source / "03_results.md"
+    for marker in ("{{POKER_EQUITY_TYPO}}", "<<BAD_RESULT>>"):
+        results.write_text(marker, encoding="utf-8")
+        invalid = subprocess.run(command, capture_output=True, text=True, check=False, timeout=15)
+        assert invalid.returncode == 1
+        assert "[FAIL] manuscript.placeholders: 03_results.md" in invalid.stdout
 
 
 def test_resolve_manuscript_tree(tmp_path):

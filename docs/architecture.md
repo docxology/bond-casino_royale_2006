@@ -39,8 +39,9 @@ the range itself; `recommended_raise_margin` maps the same label to a
 `recommend_action` raise threshold. `scenarios.poker_snapshot` is the live
 caller of all three: the canonical hand's range *and* raise threshold are
 derived from Le Chiffre's observed history, not set by hand.
-`equity_vs_range` averages hero equity over concrete pairs drawn from the
-selected range.
+`iter_opponent_hands` shuffles the selected classes on each pass. It skips
+blocked classes and samples uniformly among the live combinations of each
+remaining class. `equity_vs_range` averages win probabilities over these pairs.
 
 ### `poker_cfr.py` — counterfactual regret minimization
 
@@ -57,8 +58,10 @@ frequencies). That the equilibrium comes out *polar* is the point.
 small fields; `monte_carlo_icm` samples finish order under a seeded RNG for
 larger ones. `bubble_factor` is prize equity risked over prize equity gained
 (heads-up collapses to exactly 1 — a sanity check the tests pin);
-`icm_call_ev` and `icm_decision` price a tournament call in prize-equity, not
-chip, terms.
+`icm_call_ev` and `icm_decision` compare prize equity with folding. The
+largest opposing stack covers the net pot on a win and receives the call
+on a loss. The single-bettor model rejects pots that require pooling chips
+from multiple opponents.
 
 ### `opponent_bayes.py` — Bayesian archetype inference
 

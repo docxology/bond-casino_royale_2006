@@ -337,19 +337,26 @@ def iter_opponent_hands(
 ) -> Iterator[tuple[int, ...]]:
     """Yield ``count`` concrete opponent hole-card pairs from hand classes.
 
-    Each starting-hand *class* (``AA``, ``AKs``, ``T9o``...) is turned into a
-    specific pair of cards drawn from the live deck, avoiding all dead cards.
-    The same class may be drawn more than once, approximating a weighted range.
+    Shuffle the class entries before each pass so a partial pass samples
+    the whole range. Repeated entries retain their weight. For each entry,
+    choose uniformly among the class's live combinations. Hands represent
+    alternative deals, so each draw uses the same dead cards. Skip blocked
+    classes and stop immediately if no class is drawable.
     """
-    produced = 0
-    while produced < count:
-        for cls in class_names:
-            if produced >= count:
-                return
+    classes = list(class_names)
+    while count > 0 and classes:
+        rng.shuffle(classes)
+        drawable = []
+        for cls in classes:
             pair = _cards_for_class(cls, dead, rng)
-            if pair is not None:
-                yield pair
-                produced += 1
+            if pair is None:
+                continue
+            yield pair
+            count -= 1
+            if count == 0:
+                return
+            drawable.append(cls)
+        classes = drawable
 
 
 def _cards_for_class(
@@ -380,19 +387,10 @@ def _cards_for_class(
             return None
         s = rng.choice(common)
         return ((hi - 2) * 4 + s, (lo - 2) * 4 + s)
-    hi_pick = rng.choice(hi_cards)
-    # An "offsuit" class must contain two cards of *different* suits. Picking
-    # the low card independently would hand back a same-suit pair ~25% of the
-    # time, silently treating AKs as AKo and tilting the sampled range (and the
-    # equity it prices) toward suited hands. Constrain the low card to a suit
-    # the high card does not occupy; if every live low card is same-suited to
-    # the draw, the class is not drawable on this dead set.
-    hi_suit = hi_pick % 4
-    lo_off_suit = [c for c in lo_cards if c % 4 != hi_suit]
-    if not lo_off_suit:
-        return None
-    lo_pick = rng.choice(lo_off_suit)
-    return (hi_pick, lo_pick)
+    # Blockers can leave different numbers of partners for each high card.
+    # Sampling complete combinations gives each legal offsuit hand equal weight.
+    pairs = [(a, b) for a in hi_cards for b in lo_cards if card_suit(a) != card_suit(b)]
+    return rng.choice(pairs) if pairs else None
 
 
 # --------------------------------------------------------------------------- #

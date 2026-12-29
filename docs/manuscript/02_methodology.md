@@ -37,16 +37,16 @@ four compound labels (`tight`/`loose` × `passive`/`aggressive`);
 `RANGE_ARCHETYPES` starting-hand ranges — `tight` and `loose`, hand-enumerated
 as starting-hand *classes* (`AA`, `AKs`, `T9o`, …) rather than the full
 169-class hold'em space. On the canonical scenario Le Chiffre's observed
-history reads **loose-aggressive**, selecting the
-**loose** range of 30 classes, from which
-24 concrete pairs are drawn. `equity_vs_range` then averages
-the hero's Monte-Carlo equity over those pairs — the number the agent compares
-to the pot-odds price. Range fidelity is exact: a drawn hand is guaranteed
-to match its class, so an offsuit class (e.g. ``AKo``) is always sampled with
-two different suits and never silently treated as its suited sibling, which
-would tilt the averaged equity toward suited runouts. The same label also sets the raise threshold, via
-`recommended_raise_margin` (10% here), which is passed
-to `recommend_action` as `raise_margin`.
+history reads **{{POKER_OPPONENT_ARCHETYPE}}**, selecting the
+**{{POKER_RANGE}}** range of {{POKER_RANGE_CLASSES}} classes. The seeded
+sampler shuffles the class list before each pass and draws
+{{POKER_RANGE_HANDS}} concrete pairs. Each drawable class gets one turn per
+pass, regardless of the number of live combinations it contains. Within a
+class, each legal combination is equally likely. The hero's cards and the
+flop are excluded from every draw. An offsuit hand always has two different
+suits. `equity_vs_range` averages the hero's simulated win fractions over
+the sampled hands. The archetype also sets the raise threshold of
+{{POKER_RAISE_MARGIN_PCT}} percentage points via `recommended_raise_margin`.
 
 ## Chip-movement laundering detection (`laundering_detect.py`)
 
@@ -122,8 +122,12 @@ into prize equity under the random-tournament model: `exact_icm_equity` uses
 the recursive ``E_i = Σ_j (s_j/S)·E_i(S∖j, P[1:])`` for small fields and
 `monte_carlo_icm` simulates finish order with a seeded RNG for larger ones. The
 *bubble factor* — prize equity lost if the stack is risked and lost, over prize
-equity gained by doubling up — exceeds 1 on the bubble, and `icm_call_ev` /
-`icm_decision` decide a tournament call in prize-equity (not chip) terms.
+equity gained by doubling up — exceeds 1 on the bubble. For a call,
+`icm_call_ev` treats the input stacks as the result of folding and uses
+the largest opposing stack as the bettor. A win transfers the final pot
+less the call from the bettor to the caller. A loss transfers the call to
+the bettor. Both outcomes preserve the chip total. `icm_decision` calls
+when expected prize equity matches or exceeds the equity of folding.
 
 ## Network-level financial crime (`laundering_network.py`)
 

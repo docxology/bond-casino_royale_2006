@@ -77,11 +77,40 @@ def test_bubble_factor_validation():
 
 def test_icm_call_ev_and_decision_heads_up():
     stacks, prizes = (1000, 1000), (100.0, 0.0)
-    # Calling is -prize-equity when unlikely to win, +prize-equity when favoured.
-    assert icm.icm_call_ev(stacks, prizes, 0, 1000, 0.5, 2000) < 0.0
-    assert icm.icm_call_ev(stacks, prizes, 0, 1000, 0.9, 2000) > 0.0
-    assert icm.icm_decision(stacks, prizes, 0, 1000, 0.5, 2000) == "fold"
-    assert icm.icm_decision(stacks, prizes, 0, 1000, 0.9, 2000) == "call"
+    # A fair all-in splits the only prize in expectation. Break-even calls stand.
+    assert icm.icm_call_ev(stacks, prizes, 0, 1000, 0.5, 2000) == 0.0
+    assert icm.icm_decision(stacks, prizes, 0, 1000, 0.5, 2000) == "call"
+    assert icm.icm_call_ev(stacks, prizes, 0, 1000, 0.9, 2000) == pytest.approx(40.0)
+    assert icm.icm_decision(stacks, prizes, 0, 1000, 0.4, 2000) == "fold"
+
+
+def test_call_outcomes_transfer_chips_only_between_caller_and_largest_opponent():
+    # The caller is in the middle and the largest stack is last.
+    stacks = [800, 200, 1000]
+    win, loss = icm._call_stacks(stacks, 1, to_call=50, pot_after_call=150)
+    assert win == [800, 300, 900]
+    assert loss == [800, 150, 1050]
+    assert stacks == [800, 200, 1000]
+    assert sum(win) == sum(loss) == sum(stacks)
+    prizes = (70.0, 30.0)
+    fold = icm.exact_icm_equity(stacks, prizes, 1)
+    for probability, outcome in ((1.0, win), (0.0, loss)):
+        ev = icm.icm_call_ev(stacks, prizes, 1, 50, probability, 150)
+        assert ev == pytest.approx(icm.exact_icm_equity(outcome, prizes, 1) - fold)
+
+
+def test_call_ev_matches_bubble_finish_order_probabilities():
+    # Enumerating paid finish orders for the fold, win and loss stacks gives
+    # prize equities 8.6904761905, 22.9294892957 and 2.0444366526 respectively.
+    stacks, prizes = (4000, 3000, 1500, 500), (50.0, 30.0, 20.0)
+    ev = icm.icm_call_ev(stacks, prizes, 3, 400, 0.30, 1800)
+    assert ev == pytest.approx(-0.3805237449)
+    assert icm.icm_decision(stacks, prizes, 3, 400, 0.30, 1800) == "fold"
+    assert icm.icm_decision(stacks, prizes, 3, 400, 0.32, 1800) == "call"
+
+
+def test_call_with_no_chips_at_risk_does_not_change_equity():
+    assert icm.icm_call_ev((100, 100), (50.0, 25.0), 1, 0, 0.5, 0) == 0.0
 
 
 def test_icm_call_ev_monotonic_in_win_prob():
@@ -94,8 +123,14 @@ def test_icm_call_ev_validation():
     stacks, prizes = (1000, 1000), (100.0, 0.0)
     with pytest.raises(ValueError):
         icm.icm_call_ev(stacks, prizes, 0, 1500, 0.5, 2000)  # to_call > stack
-    with pytest.raises(ValueError):
-        icm.icm_call_ev(stacks, prizes, 0, 100, 1.5, 2000)  # win_prob out of range
+    with pytest.raises(ValueError, match="win_prob"):
+        icm.icm_call_ev(stacks, prizes, 0, 100, 1.5, 200)
+    with pytest.raises(ValueError, match="opponent"):
+        icm.icm_call_ev((100,), prizes, 0, 10, 0.5, 20)
+    with pytest.raises(ValueError, match="pot_after_call"):
+        icm.icm_call_ev(stacks, prizes, 0, 100, 0.5, 99)
+    with pytest.raises(ValueError, match="opponent"):
+        icm.icm_call_ev((100, 80, 60), prizes, 0, 50, 0.5, 131)
 
 
 # ------------------------------------------------- round-2 edge regressions ----
