@@ -2,24 +2,22 @@
 
 All results are computed live from the engines on the canonical scenario in
 `src/casino_royale_2006/scenarios.py` (fixed seed, deterministic RNG).
-Every number below is a `TOKEN` placeholder, injected at manuscript time.
+The manuscript generator fills in the poker and tournament results.
 
 ## The felt: equity, price, and decision
 
-On the board `As 7h 2d`, the hero holds `KhKc` against
-Le Chiffre's `loose` range — the range his observed
-**loose-aggressive** tendencies select, not a hand-picked one. The
-engine prices a Monte-Carlo equity of **45.62%** against a
-pot-odds break-even of **16.67%** (pot 5,000,000, to
-call 1,000,000). The resulting margin, **28.96%**,
-clears the 10% raise threshold that same archetype
-implies, so the model recommends **raise**: the probability of
-winning exceeds the price the pot is laying, and by enough to raise for value
-rather than merely call. Figure [@fig:poker] visualizes the equity-vs-price
-comparison.
+On the flop `{{POKER_BOARD}}`, the hero holds `{{POKER_HERO}}`.
+Le Chiffre's observed **{{POKER_OPPONENT_ARCHETYPE}}** tendencies select the
+`{{POKER_RANGE}}` range. The estimated win probability is
+**{{POKER_EQUITY_PCT}}%** against a pot-odds break-even of
+**{{POKER_BREAK_EVEN_PCT}}%** (pot {{POKER_POT}}, call {{POKER_TO_CALL}}).
+The margin is **{{POKER_MARGIN_PCT}}** percentage points. The model compares
+it with a raise threshold of {{POKER_RAISE_MARGIN_PCT}} percentage points
+and recommends **{{POKER_ACTION}}**. Figure [@fig:poker] compares the two
+probabilities.
 
 ![Poker decision: hero equity vs. pot-odds break-even with the resulting
-action.](../figures/poker_decision.png){#fig:poker}
+action.](../../output/figures/poker_decision.png){#fig:poker}
 
 ## The capital: chip-flow laundering
 
@@ -60,7 +58,7 @@ posterior of **0.95**. Figure [@fig:digitalis] shows the
 monogram-style toxicity curve used to place such a panel.
 
 ![Digitalis toxicity score vs. serum digoxin concentration with the severity
-grade bands shaded.](../figures/digitalis_curve.png){#fig:digitalis}
+grade bands shaded.](../../output/figures/digitalis_curve.png){#fig:digitalis}
 
 ## The solve: CFR river-toy equilibrium
 
@@ -74,20 +72,19 @@ of his range (**0.7805**). Figure [@fig:cfr] shows regret decaying
 toward zero across the solve.
 
 ![CFR average counterfactual regret vs. iteration, decaying toward the Nash
-equilibrium.](../figures/cfr_convergence.png){#fig:cfr}
+equilibrium.](../../output/figures/cfr_convergence.png){#fig:cfr}
 
 ## The freezeout: Independent Chip Model
 
-On the 4-player, 3-paid bubble, exact ICM prices the short stack
-at a tournament-equity bubble factor of **1.411** — risking his
-stack is negative prize-equity — while the chip leader faces a squeeze of
-**3.631**. The model's tournament call on the bubble is
-**fold** (prize-equity EV **-0.829**), the correct
-survival discipline when the first chips are worth more than the last. Figure
-[@fig:icm] shows the bubble factor rising with stack size.
+On the {{ICM_PLAYERS}}-player bubble, the short stack's bubble factor is
+**{{ICM_BUBBLE_FACTOR}}** and the chip leader's is
+**{{ICM_LEADER_BUBBLE_FACTOR}}**. Calling changes the short stack's
+expected prize equity by **{{ICM_CALL_EV}}** relative to folding.
+The model recommends **{{ICM_DECISION}}**. Figure [@fig:icm] compares
+bubble factors across starting stacks.
 
 ![ICM bubble factor by start stack on the 4-player, 3-paid freezeout,
-demonstrating the prize-equity squeeze.](../figures/icm_bubble.png){#fig:icm}
+demonstrating the prize-equity squeeze.](../../output/figures/icm_bubble.png){#fig:icm}
 
 ## The capital again: network-level laundering
 

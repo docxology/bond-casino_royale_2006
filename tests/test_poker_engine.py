@@ -32,6 +32,9 @@ from __future__ import annotations
 
 import itertools
 import random
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -458,6 +461,48 @@ def test_equity_vs_range_empty_range():
         pe.equity_vs_range((0, 1), [], (), 100, random.Random(1))
 
 
+def test_partial_range_pass_reaches_the_whole_loose_range() -> None:
+    classes = tuple(sorted(pe.range_for_archetype("loose-aggressive")))
+    dead = set(pe.parse_cards(("Kh", "Kc", "As", "7h", "2d")))
+    seen = set()
+    for seed in range(20):
+        hands = list(pe.iter_opponent_hands(classes, dead, random.Random(seed), 24))
+        labels = {pe.starting_hand_class(hand) for hand in hands}
+        assert len(hands) == len(labels) == 24
+        assert all(set(hand).isdisjoint(dead) for hand in hands)
+        seen.update(labels)
+    assert seen == set(classes)
+
+
+def test_range_passes_keep_multiplicities_and_are_repeatable() -> None:
+    classes = ["AA", "AKs", "AKo", "AA"]
+    original = classes.copy()
+    hands = list(pe.iter_opponent_hands(classes, set(), random.Random(17), 8))
+    assert classes == original
+    assert hands == list(pe.iter_opponent_hands(classes, set(), random.Random(17), 8))
+    assert len(hands) == 8
+    for start in (0, 4):
+        labels = [pe.starting_hand_class(hand) for hand in hands[start : start + 4]]
+        assert sorted(labels) == sorted(original)
+
+
+def test_range_with_no_drawable_class_terminates() -> None:
+    # Bound the regression even if a forward-only retry loop is reintroduced.
+    program = """
+import random
+from casino_royale_2006.poker_engine import FULL_DECK, iter_opponent_hands
+
+for classes in ((), ("AA", "AKs", "AKo")):
+    assert list(iter_opponent_hands(classes, set(FULL_DECK), random.Random(1), 2)) == []
+"""
+    subprocess.run(
+        [sys.executable, "-B", "-c", program],
+        cwd=Path(__file__).resolve().parents[1] / "src",
+        timeout=10,
+        check=True,
+    )
+
+
 def test_iter_opponent_hands_respects_dead():
     hole = pe.parse_cards(["As", "Ad"])
     dead = set(hole)
@@ -697,12 +742,21 @@ def test_cards_for_class_returns_none_for_each_undrawable_case():
     assert pe._cards_for_class("AKo", one_suited_pair, rng) is None
 
 
-def test_iter_opponent_hands_skips_an_undrawable_class_and_yields_fewer():
+def test_iter_opponent_hands_skips_blocked_classes_on_every_pass() -> None:
     three_dead_aces = {pe.parse_card(c) for c in ("Ac", "Ad", "Ah")}
     rng = random.Random(7)
-    hands = list(pe.iter_opponent_hands(("AA", "KK"), three_dead_aces, rng, 1))
-    assert len(hands) == 1
-    assert all(pe.card_rank(card) == 13 for card in hands[0])  # two live kings
+    hands = list(pe.iter_opponent_hands(("AA", "KK"), three_dead_aces, rng, 3))
+    assert [pe.starting_hand_class(hand) for hand in hands] == ["KK"] * 3
+
+
+def test_offsuit_sampler_considers_every_live_combination() -> None:
+    # Only As-Kh is legal. Choosing Ah first would falsely block the whole class.
+    live = set(pe.parse_cards(("Ah", "As", "Kh")))
+    dead = set(pe.FULL_DECK) - live
+    rng = random.Random(7)
+    assert {pe._cards_for_class("AKo", dead, rng) for _ in range(16)} == {
+        pe.parse_cards(("As", "Kh"))
+    }
 
 
 def test_ev_of_call_validation_errors():

@@ -184,6 +184,30 @@ def bubble_factor(
     return loss / gain
 
 
+def _call_stacks(
+    stacks: Sequence[int], player: int, to_call: int, pot_after_call: int
+) -> tuple[list[int], list[int]]:
+    """Transfer the net pot or call between the player and one covering opponent."""
+    if not 0 <= to_call <= stacks[player]:
+        raise ValueError(f"to_call must be in [0, {stacks[player]}], got {to_call}")
+    if len(stacks) < 2:
+        raise ValueError("a call requires an opponent")
+    opponent = max((i for i in range(len(stacks)) if i != player), key=lambda i: stacks[i])
+    gain = pot_after_call - to_call
+    if not 0 <= gain <= stacks[opponent]:
+        raise ValueError(
+            f"pot_after_call must include the call and fit the largest opponent's stack "
+            f"(expected {to_call}..{to_call + stacks[opponent]}, got {pot_after_call})"
+        )
+
+    win, loss = list(stacks), list(stacks)
+    win[player] += gain
+    win[opponent] -= gain
+    loss[player] -= to_call
+    loss[opponent] += to_call
+    return win, loss
+
+
 def icm_call_ev(
     stacks: Sequence[int],
     prizes: Sequence[float],
@@ -194,30 +218,23 @@ def icm_call_ev(
 ) -> float:
     """Prize-equity expected value of calling vs. folding.
 
-    Folding leaves the stack unchanged. Calling costs ``to_call`` chips: on a
-    win the stack becomes ``S - to_call + pot_after_call`` (pot includes the
-    call), on a loss it becomes ``S - to_call`` (possibly busted to 0). The EV
-    difference is in **prize-equity** units, not chips - the correct tournament
-    decision metric.
+    Treat ``stacks`` as the chip distribution after a fold. Model a single
+    bettor, the largest opposing stack (first in seat order on ties). When
+    the caller wins, the bettor transfers ``pot_after_call - to_call``
+    chips to the caller. On a loss, the caller transfers ``to_call`` to
+    the bettor. Both outcomes conserve the tournament's chip total.
+
+    Raise ``ValueError`` if the caller or bettor cannot cover the transfer,
+    there is no opponent, or the final pot is smaller than the call.
     """
     _validate(stacks, prizes, player)
     if not 0.0 <= win_prob <= 1.0:
         raise ValueError("win_prob must be in [0, 1]")
-    s = stacks[player]
-    if to_call < 0 or to_call > s:
-        raise ValueError("to_call must be in [0, stack]")
-    if pot_after_call < 0:
-        raise ValueError("pot_after_call must be >= 0")
-
+    win_stack, lose_stack = _call_stacks(stacks, player, to_call, pot_after_call)
     fold_ev = exact_icm_equity(stacks, prizes, player)
-    win_stack = list(stacks)
-    win_stack[player] = s - to_call + pot_after_call
-    lose_stack = list(stacks)
-    lose_stack[player] = s - to_call
-
-    call_ev = win_prob * exact_icm_equity(win_stack, prizes, player)
-    call_ev += (1.0 - win_prob) * exact_icm_equity(lose_stack, prizes, player)
-    return call_ev - fold_ev
+    win_gain = exact_icm_equity(win_stack, prizes, player) - fold_ev
+    loss = fold_ev - exact_icm_equity(lose_stack, prizes, player)
+    return win_prob * win_gain - (1.0 - win_prob) * loss
 
 
 def icm_decision(
@@ -228,7 +245,7 @@ def icm_decision(
     win_prob: float,
     pot_after_call: int,
 ) -> str:
-    """Tournament decision rule: call when calling is positive prize equity."""
+    """Call when the expected prize-equity change is nonnegative."""
     return (
         "call"
         if icm_call_ev(stacks, prizes, player, to_call, win_prob, pot_after_call) >= 0.0

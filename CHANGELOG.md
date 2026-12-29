@@ -6,6 +6,14 @@ All notable changes to `compliance-bond-casino_royale_2006` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Conserve chips on both outcomes of an ICM call against a single bettor.
+- Sample partial ranges across all live classes and choose uniformly among
+  legal offsuit hands. Fully blocked ranges now terminate.
+- Resolve the poker and call results from manuscript variables, validate
+  their declarations, and correct all four source figure links.
+
 ### Changed
 
 - Unified the published poker oracle: `test_published_showdown_oracle` combines the sampled AA-vs-KK preflop equity check with seven published completed-board showdown matchups; a monkeypatch negative control confirms the oracle fails 7/7 under injected hand-ranking/kicker defects. Updated `docs/testing_philosophy.md` to name the unified oracle and its measured sensitivity boundary (TODO V4, D1).

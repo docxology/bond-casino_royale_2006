@@ -11,11 +11,11 @@ financial-crime analytics, a parkour mobility-graph router, and a digitalis
 the frozen BOND-API protocol.
 
 The cores are exercised on one canonical scenario (seed-stable, no wall-clock
-in provenance). Against the loose range Le Chiffre's observed
-loose-aggressive tendencies select, the engine prices the hero hand
-on the final board at 45.62% equity against a pot-odds
-break-even of 16.67%, a margin of 28.96% that
-recommends **raise**. CFR on the river
+in provenance). Le Chiffre's observed {{POKER_OPPONENT_ARCHETYPE}} tendencies
+select the {{POKER_RANGE}} range. On the flop, the hero's estimated win
+probability is {{POKER_EQUITY_PCT}}% against a pot-odds break-even of
+{{POKER_BREAK_EVEN_PCT}}%. The margin is {{POKER_MARGIN_PCT}} percentage
+points and the model recommends **{{POKER_ACTION}}**. CFR on the river
 toy game converges to an average regret of 0.001 (polar
 equilibrium, game value 0.0974), ICM prices the freezeout bubble
 at factor 1.411, and the Bayesian model reads Le Chiffre as

@@ -10,6 +10,7 @@ Uses only the Python standard library so it can run in any repository CI.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -174,6 +175,32 @@ def load_config(path: Path) -> dict[str, object]:
     return data
 
 
+def declared_placeholders(root: Path) -> set[str]:
+    """Read the generator's literal token keys without importing project code."""
+    source = root / "src" / "casino_royale_2006" / "manuscript_variables.py"
+    if not source.is_file():
+        return set()
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or node.name != "generate_variables":
+            continue
+        for stmt in node.body:
+            if (
+                isinstance(stmt, ast.AnnAssign)
+                and isinstance(stmt.target, ast.Name)
+                and stmt.target.id == "variables"
+                and isinstance(stmt.value, ast.Dict)
+            ):
+                return {
+                    "{{" + key.value + "}}"
+                    for key in stmt.value.keys
+                    if isinstance(key, ast.Constant)
+                    and isinstance(key.value, str)
+                    and re.fullmatch(r"[A-Z][A-Z0-9_]*", key.value)
+                }
+    return set()
+
+
 def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:  # noqa: C901, PLR0912, PLR0915
     """Validate manuscript sources and return failures, names, and hashes."""
     base = root / "docs" / "manuscript"
@@ -243,6 +270,12 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
             names = list(files)
             check("manuscript.files", f"{len(names)} section(s)", ok=True)
 
+    try:
+        declared = declared_placeholders(root)
+    except (OSError, SyntaxError, UnicodeError) as error:
+        check("manuscript.token_source", str(error), ok=False)
+        declared = set()
+
     base_resolved = base.resolve()
     missing: list[str] = []
     placeholders: list[str] = []
@@ -259,7 +292,9 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
             missing.append(name)
             continue
         text = candidate.read_text(encoding="utf-8", errors="replace")
-        if PLACEHOLDER.search(text):
+        # Only numbered sections pass through resolve_manuscript_tree.
+        allowed = declared if re.fullmatch(r"[0-9][^/]*\.md", name) else set()
+        if any(token not in allowed for token in PLACEHOLDER.findall(text)):
             placeholders.append(name)
         hashes[name] = sha256(candidate)
     check(
@@ -274,7 +309,7 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
     )
     check(
         "manuscript.placeholders",
-        ", ".join(placeholders) or "no unresolved placeholders",
+        ", ".join(placeholders) or "all source placeholders are declared",
         ok=not placeholders,
     )
 
