@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "casino_royale_2006"
-version = "0.1.0"
+version = "2026.12.29"
 license = "MIT"
 description = "Casino Royale (2006) special-agent mission software: poker game-theory engine, chip-movement laundering detection, parkour mobility routing, and digitalis poison detection."
 authors = [
